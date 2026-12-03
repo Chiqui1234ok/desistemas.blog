@@ -26,6 +26,6 @@ Quizás el detalle más impactante es que la placa no trae dos, sino tres conect
 
 Por su parte, la ROG Strix Z990-E Gaming se ubica un escalón por debajo de la Maximus Z990 Hero y prescinde de la pantalla a color de su hermana mayor. Todavía no está confirmado si incluye el conector ASUS BTF GC-HPWR de serie, y es muy probable que los VRM del procesador cuenten únicamente con dos conectores EPS de 8 pines.
 
-Además, esta placa no cuenta con una pantalla como su hermana mayor, la Maximus Hero.
+Esta placa incluye una pantalla sobre su sector de I/O Shield que parece soportar colores 🎨
 
 ![Maximus Hero Z990 socket]({{ base.url }}/assets/news/2026-12-03-asus-es-la-primera-en-presentar-sus-nuevos-motherboards-rog-maximus-z990-hero-y-strix-z990-e/strix-pcie-armor.jpg)
