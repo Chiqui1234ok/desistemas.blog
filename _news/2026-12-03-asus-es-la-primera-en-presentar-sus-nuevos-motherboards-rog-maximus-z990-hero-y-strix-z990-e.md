@@ -1,11 +1,11 @@
 ---
 layout: post
 title: "Asus es la primera en presentar sus nuevos motherboards ROG Maximus Z990 Hero y ROG Strix Z990-E"
-description: "La nueva placa con chipset Z990 y socket LGA1954 destaca por su robusta entrega de energía y disipadores de memoria ventilados."
-image: assets/news/2026-12-03-gigabyte-presenta-avances-de-su-nueva-placa-base-aorus-z990-master-duo-x/RJdYYOe4Maqu9udx.webp
-date: 2026-12-03 09:29:40 -0300
+description: "La nueva placa de ASUS con chipset Z990 destaca por su robusta entrega de energía y pantalla de 5 pulgadas"
+image: assets/news/2026-12-03-asus-es-la-primera-en-presentar-sus-nuevos-motherboards-rog-maximus-z990-hero-y-strix-z990-e/maximus-socket.jpg
+date: 2026-12-03 09:25:00 -0300
 categories: [hardware]
-tags: gigabyte, aorus, z990, motherboard, intel, lga1954
+tags: asus, strix, maximus, z990, motherboard, intel, lga1954
 ---
 
 Intel dió el visto bueno para que los diseñadores de motherboards presenten lo que saldrá a principios de 2027 para la nueva plataforma de Intel en socket LGA1954.
