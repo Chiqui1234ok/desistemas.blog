@@ -8,11 +8,13 @@ categories: [hardware]
 tags: intel, core ultra, nova lake, procesadores, hardware
 ---
 
-Intel ha publicado en su canal de X el primer vídeo de avance oficial correspondiente a sus próximos procesadores Core Ultra Serie 4. El contenido audiovisual consiste en una cuenta regresiva que finaliza con un número 4 estilizado, acompañado de un mensaje que confirma el próximo lanzamiento de esta nueva línea de productos.
+Intel publicó en su canal de YouTube el primer vídeo de avance oficial correspondiente a sus próximos procesadores Core Ultra Serie 4.
+
+{% include youtube.html videoUrl="https://www.youtube.com/shorts/LlyMuNrA5Qc" %}
 
 ## Arquitectura y especificaciones técnicas
 
-Se anticipa que la serie Core Ultra 4 implementará una nomenclatura de modelos de cuatro dígitos, con una estructura que recuerda a la cuarta generación de Intel Core, conocida como "Haswell". Estos nuevos chips estarán basados en la microarquitectura "Nova Lake", la cual se espera que introduzca incrementos significativos en el recuento de núcleos de la CPU y la integración de cachés de último nivel (LLC) de gran capacidad.
+Se anticipa que la serie Core Ultra 4 implementará una nomenclatura de modelos de cuatro dígitos, con una estructura que recuerda a la cuarta generación (Haswell). Estos nuevos chips estarán basados en la microarquitectura "Nova Lake", la cual se espera que introduzca incrementos significativos en el recuento de núcleos de la CPU y la integración de cachés de último nivel (LLC) de gran capacidad.
 
 ## Próximos anuncios
 
