@@ -9,7 +9,7 @@ tags: asus, intel, arc pro, workstation, gpu, inteligencia artificial
 folder: "assets/news/2026-12-04-asus-presenta-la-ugen-intel-arc-pro-b65-super-con-32-gb-de-memoria"
 ---
 
-ASUS ha presentado la UGen Arc Pro B65 Super de 32 GB, una tarjeta gráfica personalizada para estaciones de trabajo basada en la recientemente anunciada GPU [Intel Arc Pro B65 Super](https://www.techpowerup.com/355482/intel-launches-arc-pro-b65-super-workstation-graphics-card). El dispositivo mantiene la configuración estándar de 20 núcleos Xe2 junto con 32 GB de memoria GDDR6 con corrección de errores (ECC) y un sistema de refrigeración tipo blower de doble ranura.
+ASUS ha presentado la UGen Arc Pro B65 Super de 32 GB, una tarjeta gráfica personalizada para estaciones de trabajo basada en la recientemente anunciada GPU [Intel Arc Pro B65 Super]({% link _news/2026-12-04-intel-presenta-la-arc-pro-b65-super-una-gpu-de-alto-rendimiento-para-estaciones-de-trabajo.md %}). El dispositivo mantiene la configuración estándar de 20 núcleos Xe2 junto con 32 GB de memoria GDDR6 con corrección de errores (ECC) y un sistema de refrigeración tipo blower de doble ranura.
 
 {% include galery.html folder=page.folder %}
 
