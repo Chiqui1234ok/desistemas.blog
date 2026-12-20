@@ -131,6 +131,57 @@ ul li, ol li {
 ul li:last-child, ol li:last-child {
     margin-bottom: 0;
 }
+/* Tables */
+table {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: var(--gap-xxxl) 0;
+    overflow-x: auto;
+    border: 1px solid rgba(73, 73, 73, 0.2);
+    border-radius: var(--gap-xl);
+    border-spacing: 0;
+    background: var(--white);
+    box-shadow: 0 4px 12px -8px var(--shadow);
+    font-family: "Poppins", sans-serif;
+    font-size: clamp(1rem, 1.2vw, 1.125rem);
+    line-height: 1.6;
+}
+table caption {
+    padding: var(--gap-xl) var(--gap-xxl);
+    color: var(--gray);
+    font-size: 0.9em;
+    text-align: left;
+}
+table th, table td {
+    min-width: 7rem;
+    padding: var(--gap-xl) var(--gap-xxl);
+    border-bottom: 1px solid rgba(73, 73, 73, 0.15);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+table th {
+    background: var(--gray);
+    border-bottom: 3px solid var(--red);
+    color: var(--white);
+    font-weight: 600;
+}
+table tbody tr:nth-child(even) td {
+    background: rgba(73, 73, 73, 0.05);
+}
+table tbody tr:hover td {
+    background: rgba(243, 127, 127, 0.14);
+}
+table tr:last-child td {
+    border-bottom: 0;
+}
+table tr:first-child > :first-child {
+    border-top-left-radius: var(--gap-xl);
+}
+table tr:first-child > :last-child {
+    border-top-right-radius: var(--gap-xl);
+}
 /* Links */
 a {
     color: var(--linkColor);

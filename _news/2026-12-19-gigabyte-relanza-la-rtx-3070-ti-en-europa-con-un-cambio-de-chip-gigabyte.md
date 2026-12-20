@@ -40,4 +40,6 @@ La placa ya apareció en tiendas europeas, aunque el stock sigue siendo limitado
 
 Sinceramente, pagar más de 700 euros por una arquitectura Ampere hoy en día no tiene mucho sentido, salvo que el precio baje drásticamente o que busqués un modelo específico por cuestiones de compatibilidad. Queda ver si NVIDIA y sus partners están intentando vaciar depósitos de chips GA102 sobrantes bajo un nombre más comercial.
 
-¿Te parece un precio razonable o preferís saltar directamente a la serie 40? ¡Gracias por leer! Nos vemos en la próxima noticia.
+¿Te parece un precio razonable o preferís saltar directamente a la serie 50? Sabiendo que la RTX 5060 rinde como la 3070 Ti del 2021 y ésta última carece de las últimas tecnologías de Nvidia (cómo MFG), el precio es lo que determinará todo.
+
+¡Gracias por leer! Nos vemos en la próxima noticia.

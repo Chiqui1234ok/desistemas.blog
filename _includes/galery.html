@@ -1,67 +1,157 @@
 {% assign folder = include.folder %}
 {% assign images = site.static_files | where_exp: "file", "file.path contains folder" %}
-<div class="carousel wrapper">
+<div class="gallery-carousel wrapper">
   <div class="carousel">
     <ul class="categories carousel minimal inline">
       {% for image in images %}
-      <li class="category" style="background-image: url('{{ image.path }}');">
-        <a href="{{ image.path }}" aria-label="Ver imagen {{ forloop.index }}"></a>
+      <li class="category">
+        <a href="{{ image.path }}" aria-label="Ver imagen {{ forloop.index }}">
+          <img src="{{ image.path }}" alt="Imagen {{ forloop.index }}">
+        </a>
       </li>
       {% endfor %}
     </ul>
-    <button class="carousel-btn prev" aria-label="Anterior"><</button>
-    <button class="carousel-btn next" aria-label="Siguiente">></button>
+    <button class="carousel-btn prev" aria-label="Anterior">&lt;</button>
+    <button class="carousel-btn next" aria-label="Siguiente">&gt;</button>
   </div>
+  <dialog class="gallery-lightbox" aria-label="Visor de imágenes">
+    <button class="gallery-lightbox-close" type="button" aria-label="Cerrar imagen">&times;</button>
+    <img alt="">
+  </dialog>
 </div>
 
 <style>
-    .store .carousel, .post .carousel {
+    .store .gallery-carousel, .post .gallery-carousel {
         height: 240px;
     }
     @media(min-width: 640px) {
-        .store .carousel, .post .carousel {
-            height: 320px;
-        }
-    }
-    @media(min-width: 640px) {
-        .store .carousel, .post .carousel {
+        .store .gallery-carousel, .post .gallery-carousel {
             height: 420px;
         }
     }
     @media(min-width: 1366px) {
-        .store .carousel, .post .carousel {
+        .store .gallery-carousel, .post .gallery-carousel {
             height: 520px;
         }
     }
     @media(min-width: 1600px) {
-        .store .carousel, .post .carousel {
+        .store .gallery-carousel, .post .gallery-carousel {
             height: 640px;
         }
     }
-    .store .carousel ul, .post .carousel ul {
-        padding: 0;
+    .gallery-carousel .carousel {
+        position: relative;
+        height: 100%;
     }
-    .store .carousel ul.categories.carousel li, .post .carousel ul.categories.carousel li {
-        width: 80%;
-    }
-    .store .carousel.wrapper::before, .store .carousel.wrapper::after, .post .carousel.wrapper::before, .post .carousel.wrapper::after {
+    .gallery-carousel.wrapper::before, .gallery-carousel.wrapper::after {
         background: none;
     }
+    .gallery-carousel ul.categories.carousel {
+        padding: 0;
+    }
+    .gallery-carousel ul.categories.carousel li {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: auto;
+        background: none;
+        box-shadow: none;
+    }
+    .gallery-carousel ul.categories.carousel li a {
+        display: flex;
+        align-items: center;
+        width: auto;
+        height: 100%;
+        padding: 0;
+    }
+    .gallery-carousel ul.categories.carousel li img {
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: min(80vw, 1000px);
+        max-height: 100%;
+        object-fit: contain;
+    }
+    .gallery-lightbox[open] {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        width: 100vw;
+        max-width: none;
+        height: 100vh;
+        max-height: none;
+        margin: 0;
+        padding: 4rem 1rem 1rem;
+        border: 0;
+        background: rgba(0, 0, 0, 0.94);
+    }
+    .gallery-lightbox::backdrop {
+        background: rgba(0, 0, 0, 0.94);
+    }
+    .gallery-lightbox img {
+        display: block;
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+    .gallery-lightbox-close {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        color: #292929;
+        font-size: 2rem;
+        line-height: 1;
+        cursor: pointer;
+    }
 </style>
-  <script>
+
+<script>
   document.addEventListener("DOMContentLoaded", function () {
-    const container = document.querySelector(".categories.carousel");
-    const prev = document.querySelector(".carousel-btn.prev");
-    const next = document.querySelector(".carousel-btn.next");
-    const scrollAmount = 456;
-  
-    prev.addEventListener("click", () => {
-      container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-    });
-  
-    next.addEventListener("click", () => {
-      container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    document.querySelectorAll(".gallery-carousel").forEach((gallery) => {
+      if (gallery.dataset.initialized) return;
+      gallery.dataset.initialized = "true";
+
+      const container = gallery.querySelector(".categories.carousel");
+      const prev = gallery.querySelector(".carousel-btn.prev");
+      const next = gallery.querySelector(".carousel-btn.next");
+      const lightbox = gallery.querySelector(".gallery-lightbox");
+      const lightboxImage = lightbox.querySelector("img");
+      const closeButton = gallery.querySelector(".gallery-lightbox-close");
+      let activeLink;
+
+      prev.addEventListener("click", () => {
+        container.scrollBy({ left: -container.clientWidth * 0.8, behavior: "smooth" });
+      });
+
+      next.addEventListener("click", () => {
+        container.scrollBy({ left: container.clientWidth * 0.8, behavior: "smooth" });
+      });
+
+      gallery.querySelectorAll(".categories.carousel a").forEach((link) => {
+        link.addEventListener("click", (event) => {
+          event.preventDefault();
+          activeLink = link;
+          const image = link.querySelector("img");
+          lightboxImage.src = link.href;
+          lightboxImage.alt = image.alt;
+          lightbox.showModal();
+        });
+      });
+
+      closeButton.addEventListener("click", () => lightbox.close());
+      lightbox.addEventListener("click", (event) => {
+        if (event.target === lightbox) lightbox.close();
+      });
+      lightbox.addEventListener("close", () => activeLink?.focus());
     });
   });
-  </script>
-  
+</script>
