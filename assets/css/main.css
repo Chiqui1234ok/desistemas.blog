@@ -2,6 +2,7 @@
     --shadow: rgba(0, 0, 0, 0.5);
     --black: #292929;
     --gray: rgba(73, 73, 73, 1);
+    --gray-alt: rgba(73, 73, 73, 0.9);
     --white: #fefefe;
     --red: #f37f7f;
     --redAlt: #ca0101;
@@ -35,7 +36,8 @@
     margin: 0;
 }
 body {
-    background: var(--background);
+    /* background: var(--background); */
+    background: linear-gradient(to bottom, var(--gray) 197px, var(--background) 197px);
     color: var(--textColor);
 }
 /* Fonts */

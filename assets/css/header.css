@@ -124,7 +124,24 @@ header.main .menu h2 {
 @media(min-width: 1024px) {
 	header.main {
 		height: 197px;
+        transition: height var(--animation-timing) ease-out, background-color var(--animation-timing) ease-out;
 	}
+    header.main.scrolled {
+        height: 112px;
+        background: var(--gray-alt, rgba(73, 73, 73, 0.9));
+    }
+    @supports ((backdrop-filter: blur(5px)) or (-webkit-backdrop-filter: blur(5px))) {
+        header.main.scrolled {
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+    }
+    header.main .container.wrapper {
+        transition: padding var(--animation-timing) ease-out;
+    }
+    header.main.scrolled .container.wrapper {
+        padding-block: 12px;
+    }
     header.main .grid-2 {
         grid-template-columns: 128px auto;
     }
@@ -132,8 +149,22 @@ header.main .menu h2 {
         width: 128px;
         height: 128px;
     }
+    header.main.scrolled .container.wrapper .logo {
+        width: 80px;
+        height: 80px;
+    }
     header.main .menu h2 {
         display: block;
+        max-height: 120px;
+        overflow: hidden;
+        transition: max-height var(--animation-timing) ease-out, opacity var(--animation-timing) ease-out, padding var(--animation-timing) ease-out, margin var(--animation-timing) ease-out, transform var(--animation-timing) ease-out;
+    }
+    header.main.scrolled .menu h2 {
+        max-height: 0;
+        opacity: 0;
+        padding-block: 0;
+        margin-block: 0;
+        transform: translateY(-8px);
     }
     header.main nav {
         display: block;

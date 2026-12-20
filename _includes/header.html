@@ -20,5 +20,18 @@
         </div>
     </div>
 </header>
+<script>
+    (() => {
+        const mainHeader = document.querySelector("header.main");
+        const desktopHeader = window.matchMedia("(min-width: 1024px)");
+        const updateHeaderState = () => {
+            mainHeader.classList.toggle("scrolled", desktopHeader.matches && window.scrollY > 0);
+        };
+
+        window.addEventListener("scroll", updateHeaderState, { passive: true });
+        desktopHeader.addEventListener("change", updateHeaderState);
+        updateHeaderState();
+    })();
+</script>
 {% include sidebar.html %}
 <script src="{{ base.url }}/assets/js/sidebarCtrl.js"></script>
