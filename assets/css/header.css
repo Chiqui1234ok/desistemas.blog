@@ -88,12 +88,6 @@ header.main nav {
     float: right;
     clear: both;
 }
-header.main nav ul li {
-    margin-right: var(--gap);
-}
-header.main nav ul li:last-child {
-    margin-right: var(--gap);
-}
 header.main nav ul li a {
     padding: 0 var(--gap-xl) var(--gap-xl) var(--gap-xl);
     color: var(--white);
@@ -168,6 +162,12 @@ header.main .menu h2 {
     }
     header.main nav {
         display: block;
+    }
+    header.main nav ul li {
+        margin: 0 var(--gap) 0 0;
+    }
+    header.main nav ul li:last-child {
+        margin-right: 0;
     }
     header.main .hamburguer {
 	    display: none;
