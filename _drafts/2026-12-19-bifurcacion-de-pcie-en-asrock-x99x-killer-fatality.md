@@ -81,34 +81,63 @@ Antes de probar los discos, entrá a la UEFI (**F2** o **Supr**) y aplicá estos
 
 Como las BIOS comerciales de ASRock X99 no exponen los menús de bifurcación en pantalla, el primer paso es extraer la estructura interna de la ROM oficial para encontrar qué variable UEFI y qué *offsets* exactos controlan los carriles PCI-E del procesador.
 
-1. **Descargar la BIOS oficial sin modificar:** bajá el archivo de tu versión exacta desde la web de soporte de ASRock (en este caso, X99XK3.40) y guardá una copia intacta.
+1. **Descargar la BIOS oficial sin modificar:** bajar y descomprimir el archivo correspondiente a tu versión de BIOS desde la web de soporte de ASRock (en este caso, se trabaja sobre el archivo X99XK3.40).
 2. **Extraer el módulo Setup con *UEFITool*:**
    * Abrí la ROM X99XK3.40 con ***UEFITool*** ([Descargar UEFITool NE](https://github.com/LongSoft/UEFITool/releases))
-   * Presionar **Ctrl + F**, elegir la pestaña **Text** y buscar cadenas como IOU0 o IIO PCI-E Port.
-   * Hacé doble clic sobre el resultado dentro de la sección **PE32 image section** del módulo **Setup**, hacé clic derecho sobre ese nodo y elegí **Extract body...** para guardarlo como Setup.bin.
-3. **Volcar los menús ocultos con *IFRExtractor*:**
-   * Abrí Setup.bin con ***Universal IFR Extractor*** (ifrextractor.exe) y generá el archivo de texto Setup.txt.
-   * Buscá en Setup.txt las secciones de configuración de los puertos IIO del Xeon (IOU0, IOU1 e IOU2).
+   * Presionar **Ctrl + F**. En la ventana que se abre, elegir la pestaña **Text** y buscar cadenas como IOU0 o IIO PCI-E Port:
+
+![Búsqueda de "IOU0" en cadenas de texto. UefiTool]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/uefitool-busqueda.png)
+
+   * Hacé doble clic sobre el resultado dentro de la sección **PE32 image section** del módulo **Setup**, hacé clic derecho sobre ese nodo y elegí **Extract body...** para guardarlo con el nombre tal cuál exportó UEFITool.
+
+![Selección de clave para extraer sus datos]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/uefitool-extract-body.png)
+
+> En el caso del tutorial, el archivo generado a partir de la extracción tiene el nombre **Section_PE32_image_Platform_Platform_body.efi**.
+
+3. **Descargar [IFRExtractor-RS (descargar)](https://github.com/LongSoft/IFRExtractor-RS/releases/tag/v1.6.1):**
+   * Ejecutá **Universal IFR Extractor**, indicando el archivo **.efi** para convertir sus datos en formato TXT:
+
+```bat
+.\ifrextractor.exe "Section_PE32_image_Platform_Platform_body.efi" verbose
+```
+
+Este comando responderá exitosamente con "Extracting all UEFI HII form packages using en-US UEFI HII string packages in verbose mode".
+
+   * Se debe leer el txt generado por *ifrextractor*. El texto a buscar es "IOU0" ó "IIO0", siendo el cero el número del primer socket.
+
+> En algunos motherboards el conteo comienza en uno y no en cero, así que si no se encuentra nada con las dos palabras de arriba, se puede optar por buscar "IOU1" ó "IIO1".
 
 Al inspeccionar el volcado IFR de la **X99X Killer P3.40**, se comprueban tres datos críticos antes de tocar la NVRAM:
 
 * **Variable y tamaño:** todas las opciones pertenecen al *VarStore* **IntelSetup** (GUID EC87D643-EBA4-4BB5-A1E5-3F3E36B20DA9) con un tamaño de **0x17C7** bytes.
 * **Controladores por socket (Socket 0):** en los bloques de 4 *sockets* de Intel, el primer elemento del grupo corresponde al procesador instalado (Socket 0). Así, **IOU0 (IIO PCI-E Port 2)** controla el segundo slot x16 (**PCIE3**) en el offset **0x531**, mientras que **IOU2 (IIO PCI-E Port 1)** controla el slot x8 (**PCIE5**) en el offset **0x539**.
-* **Tabla de valores posibles:**
+* **Tabla de valores posibles:** Es importante entender que el último par que se encuentra entre las llaves, en la línea... TODO.
 
 ```text
-One Of: IOU0 (IIO PCI-E Port 2), VarStoreInfo (VarOffset/VarName): 0x531, VarStore: 0x3
-  One Of Option: x4x4x4x4, Value (8 bit): 0x0
-  One Of Option: x4x4x8,   Value (8 bit): 0x1
-  One Of Option: x8x4x4,   Value (8 bit): 0x2
-  One Of Option: x8x8,     Value (8 bit): 0x3
-  One Of Option: x16,      Value (8 bit): 0x4
-  One Of Option: Auto,     Value (8 bit): 0xFF (default)
-
-One Of: IOU2 (IIO PCI-E Port 1), VarStoreInfo (VarOffset/VarName): 0x539, VarStore: 0x3
-  One Of Option: x4x4,     Value (8 bit): 0x0
-  One Of Option: x8,       Value (8 bit): 0x1
-  One Of Option: Auto,     Value (8 bit): 0xFF (default)
+0x1B69F: 			OneOf Prompt: "IOU2 (IIO PCIe Port 1)", Help: "Selects PCIe port Bifurcation for selected slot(s)", QuestionFlags: 0x10, QuestionId: 0x256, VarStoreId: 0x1, VarOffset: 0x539, Flags: 0x10, Size: 8, Min: 0x0, Max: 0xFF, Step: 0x0 { 05 91 B9 04 C5 04 56 02 01 00 39 05 10 10 00 FF 00 }
+0x1B6B0: 				Default DefaultId: 0x0 Value: 255 { 5B 06 00 00 00 FF }
+0x1B6B6: 				OneOfOption Option: "x4x4" Value: 0 { 09 07 CA 04 00 00 00 }
+0x1B6BD: 				OneOfOption Option: "x8" Value: 1 { 09 07 4D 0A 00 00 01 }
+0x1B6C4: 				OneOfOption Option: "Auto" Value: 255, MfgDefault { 09 07 75 03 20 00 FF }
+0x1B6CB: 			End  { 29 02 }
+0x1B6CD: 			OneOf Prompt: "IOU0 (IIO PCIe Port 2)", Help: "Selects PCIe port Bifurcation for selected slot(s)", QuestionFlags: 0x10, QuestionId: 0x257, VarStoreId: 0x1, VarOffset: 0x531, Flags: 0x10, Size: 8, Min: 0x0, Max: 0xFF, Step: 0x0 { 05 91 BD 04 C5 04 57 02 01 00 31 05 10 10 00 FF 00 }
+0x1B6DE: 				Default DefaultId: 0x0 Value: 255 { 5B 06 00 00 00 FF }
+0x1B6E4: 				OneOfOption Option: "x4x4x4x4" Value: 0 { 09 07 C6 04 00 00 00 }
+0x1B6EB: 				OneOfOption Option: "x4x4x8" Value: 1 { 09 07 C7 04 00 00 01 }
+0x1B6F2: 				OneOfOption Option: "x8x4x4" Value: 2 { 09 07 C8 04 00 00 02 }
+0x1B6F9: 				OneOfOption Option: "x8x8" Value: 3 { 09 07 C9 04 00 00 03 }
+0x1B700: 				OneOfOption Option: "x16" Value: 4 { 09 07 4E 0A 00 00 04 }
+0x1B707: 				OneOfOption Option: "Auto" Value: 255, MfgDefault { 09 07 75 03 20 00 FF }
+0x1B70E: 			End  { 29 02 }
+0x1B710: 			OneOf Prompt: "IOU1 (IIO PCIe Port 3)", Help: "Selects PCIe port Bifurcation for selected slot(s)", QuestionFlags: 0x10, QuestionId: 0x258, VarStoreId: 0x1, VarOffset: 0x535, Flags: 0x10, Size: 8, Min: 0x0, Max: 0xFF, Step: 0x0 { 05 91 C1 04 C5 04 58 02 01 00 35 05 10 10 00 FF 00 }
+0x1B721: 				Default DefaultId: 0x0 Value: 255 { 5B 06 00 00 00 FF }
+0x1B727: 				OneOfOption Option: "x4x4x4x4" Value: 0 { 09 07 C6 04 00 00 00 }
+0x1B72E: 				OneOfOption Option: "x4x4x8" Value: 1 { 09 07 C7 04 00 00 01 }
+0x1B735: 				OneOfOption Option: "x8x4x4" Value: 2 { 09 07 C8 04 00 00 02 }
+0x1B73C: 				OneOfOption Option: "x8x8" Value: 3 { 09 07 C9 04 00 00 03 }
+0x1B743: 				OneOfOption Option: "x16" Value: 4 { 09 07 4E 0A 00 00 04 }
+0x1B74A: 				OneOfOption Option: "Auto" Value: 255, MfgDefault { 09 07 75 03 20 00 FF }
+0x1B751: 			End  { 29 02 }
 ```
 
 > Los *offsets* de NVRAM detallados en este artículo (**0x531** (2do PCI-E x16) y **0x539** (último slot PCI-E x16, en modo x8) del valor **IntelRCSetup**) corresponden específicamente a la **ASRock Fatal1ty X99X Killer** con BIOS **P3.40**. Si usás otra motherboard o una versión distinta de BIOS, nunca escribas estos valores sin extraer primero tu propia tabla con ***UEFITool*** e ***IFRExtractor***, tal cuál se mostró arriba.
