@@ -28,7 +28,7 @@ La confirmación de que esta funcionalidad está en camino surgió de una presen
 
 Si bien la hoja de ruta inicialmente apuntaba a los usuarios del canal *Canary* (con builds superiores a la **29500**), no se han registrado lanzamientos oficiales desde agosto. La demora se debería a que Microsoft priorizó la resolución de diversos problemas de estabilidad en las builds de consumo antes de introducir un cambio tan profundo en la gestión del almacenamiento.
 
-> ¡Ojo! Si bien el salto de rendimiento parece masivo, su impacto real dependerá de qué tan cerca esté tu hardware de las especificaciones de última generación que el nuevo driver busca optimizar.
+> Si bien el salto de rendimiento parece masivo, su impacto real dependerá de qué tan cerca esté tu hardware de las especificaciones de última generación que el nuevo driver busca optimizar.
 
 ---
 
