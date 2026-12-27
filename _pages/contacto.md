@@ -5,6 +5,6 @@ permalink: /contacto/
 category: menu
 ---
 
-Podés hablar con el equipo de {{ site.title }} mediante nuestro [Instagram](#).
+Podés ver otro contenido y hablar con nosotros mediante nuestro [Instagram](https://www.instagram.com/desistemas.blog/) 😁
 
-TODO
+¡Gracias por leer!
