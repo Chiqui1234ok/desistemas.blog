@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Requiere: cwebp, dwebp, ffmpeg, find, sed, file, awk, y (webpinfo o identify)
+# Requiere: cwebp, dwebp, ffmpeg (con libvpx-vp9 o libsvtav1, y libopus), find, sed, file, awk, y (webpinfo o identify)
 # Permisos: chmod +x build-optimized
 # Uso: ./build-optimized (ejecutar desde la raíz del proyecto Jekyll)
 
 CONTENT_DIRS=("_posts" "_news")
 IMAGES_DIRS=("assets/posts" "assets/news")
 
+# Imágenes estáticas (WebP)
 MAX_W=1920
 MAX_H=1080
 MAX_SIZE_KB=200
@@ -15,11 +16,33 @@ MAX_BYTES=$((MAX_SIZE_KB * 1024))
 TARGET_BYTES=$((MAX_BYTES - 2048))
 MIN_WIDTH=800
 QUALITY=80
-WEBM_CRF=32
+
+# Video / GIF (WebM)
+VIDEO_CODEC="vp9"     # "vp9" (máxima compatibilidad) o "av1" (menor peso, requiere libsvtav1)
+GIF_WEBM_CRF=32       # Menor = más calidad y peso (VP9: 28-36 | AV1: 32-40)
+VIDEO_WEBM_CRF=32     # Menor = más calidad y peso (VP9: 28-36 | AV1: 32-40)
+AUDIO_BITRATE="96k"   # Opus 96k equivale en calidad a ~160k AAC/MP3
 
 for cmd in cwebp dwebp ffmpeg find sed file awk; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
     echo "❌ Falta la dependencia requerida: $cmd" >&2
+    exit 1
+  fi
+done
+
+case "$VIDEO_CODEC" in
+  vp9) FFMPEG_VCODEC="libvpx-vp9" ;;
+  av1) FFMPEG_VCODEC="libsvtav1" ;;
+  *)
+    echo "❌ VIDEO_CODEC inválido: $VIDEO_CODEC (usá 'vp9' o 'av1')" >&2
+    exit 1
+    ;;
+esac
+
+FFMPEG_ENCODERS=$(ffmpeg -hide_banner -encoders 2>/dev/null || true)
+for enc in "$FFMPEG_VCODEC" libopus; do
+  if ! grep -qw "$enc" <<< "$FFMPEG_ENCODERS"; then
+    echo "❌ Tu versión de ffmpeg no tiene soporte para el códec: $enc" >&2
     exit 1
   fi
 done
@@ -65,7 +88,6 @@ get_image_info() {
   local mime="$2"
   local out="" w="" h="" frames=""
 
-  # 1. Para WebP, usa webpinfo nativo (evita incompatibilidades de identify)
   if [ "$mime" = "image/webp" ] && [ "$HAS_WEBPINFO" = true ]; then
     out=$(webpinfo "$src" 2>/dev/null | awk '
       /Canvas size [0-9]+ x [0-9]+/ {
@@ -84,7 +106,6 @@ get_image_info() {
     ' || true)
   fi
 
-  # 2. Para PNG/JPG/JPEG (o respaldo de WebP), lee la salida estándar de identify sin -format
   if [ -z "$out" ] && [ "$HAS_IDENTIFY" = true ]; then
     out=$(identify -- "$src" 2>/dev/null | awk -v prefix="$src" '
       NR == 1 {
@@ -106,7 +127,6 @@ get_image_info() {
     ' || true)
   fi
 
-  # 3. Último recurso: extrae dimensiones desde `file -b`
   if [ -z "$out" ]; then
     out=$(file -b "$src" 2>/dev/null | awk '
       {
@@ -178,7 +198,6 @@ optimize_to_webp() {
     encode_src="$tmp_png"
   fi
 
-  # 1. Encaje proporcional dentro de MAX_W x MAX_H (sin agrandar imágenes chicas)
   cur_w=$w
   cur_h=$h
   if (( w > MAX_W || h > MAX_H )); then
@@ -203,7 +222,6 @@ optimize_to_webp() {
   size=$(wc -c < "$tmp_webp")
   convert_ok=true
 
-  # 2. Reduce ancho de a 15% manteniendo aspecto hasta bajar de MAX_SIZE_KB o tocar MIN_WIDTH
   while (( size > MAX_BYTES && cur_w > MIN_WIDTH )); do
     cur_w=$(( cur_w * 85 / 100 ))
     if (( cur_w < MIN_WIDTH )); then
@@ -218,7 +236,6 @@ optimize_to_webp() {
     size=$(wc -c < "$tmp_webp")
   done
 
-  # 3. Último recurso: ajusta compresión para respetar el tope de peso
   if [ "$convert_ok" = true ] && (( size > MAX_BYTES )); then
     echo "   ↳ Ajustando compresión para bajar de ${MAX_SIZE_KB} KB..."
     if (( cur_w < w )); then
@@ -245,23 +262,41 @@ optimize_to_webp() {
   return 0
 }
 
-convert_gif_to_webm() {
-  local src="$1" dest="$2" before_bytes="$3"
+# mode: "gif" (sin audio) | "video" (conserva audio con Opus si existe)
+encode_to_webm() {
+  local src="$1" dest="$2" before_bytes="$3" mode="$4"
   local tmp_webm="${dest}.tmp.webm"
-  local size
+  local crf size
+  local vcodec_args=() audio_args=() map_args=()
 
-  echo "🎞️  $dest"
-  # Ajusta al tope MAX_W x MAX_H sin agrandar y garantiza dimensiones pares para yuv420p
+  if [ "$mode" = "gif" ]; then
+    crf="$GIF_WEBM_CRF"
+    map_args=(-map 0:v:0)
+    audio_args=(-an)
+  else
+    crf="$VIDEO_WEBM_CRF"
+    # Toma solo el video principal y (si existe) el audio principal; evita fallos por subtítulos/fuentes en MKV
+    map_args=(-map 0:v:0 -map 0:a:0?)
+    audio_args=(-c:a libopus -b:a "$AUDIO_BITRATE")
+  fi
+
+  if [ "$VIDEO_CODEC" = "av1" ]; then
+    vcodec_args=(-c:v libsvtav1 -crf "$crf" -preset 6)
+  else
+    vcodec_args=(-c:v libvpx-vp9 -b:v 0 -crf "$crf" -row-mt 1 -deadline good -cpu-used 2)
+  fi
+
+  echo "🎞️  $dest [${VIDEO_CODEC}]"
   if ! ffmpeg -nostdin -y -hide_banner -loglevel error \
     -i "$src" \
-    -c:v libvpx-vp9 \
-    -b:v 0 -crf "$WEBM_CRF" \
+    "${map_args[@]}" \
+    "${vcodec_args[@]}" \
     -vf "scale='min(iw,${MAX_W})':'min(ih,${MAX_H})':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2" \
     -pix_fmt yuv420p \
-    -row-mt 1 -deadline good -cpu-used 2 \
-    -an \
+    "${audio_args[@]}" \
+    -sn -dn \
     "$tmp_webm"; then
-    echo "   ❌ Error al convertir GIF a WebM: $src" >&2
+    echo "   ❌ Error al convertir a WebM: $src" >&2
     rm -f "$tmp_webm"
     return 1
   fi
@@ -282,10 +317,12 @@ convert_gif_to_webm() {
 converted_new=0
 reoptimized_webp=0
 converted_gifs=0
+converted_videos=0
 skipped_ok=0
 skipped_anim=0
 updated_refs=0
 updated_gif_refs=0
+updated_video_refs=0
 errors=0
 total_before_bytes=0
 total_after_bytes=0
@@ -333,7 +370,7 @@ for img_root in "${IMAGES_DIRS[@]}"; do
     fi
 
     mv "$img" "$subdir/"
-  done < <(find "$img_root" -type d \( -name "png" -o -name "gif" \) -prune -o -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) -print0)
+  done < <(find "$img_root" -type d \( -name "png" -o -name "gif" -o -name "video" \) -prune -o -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) -print0)
 done
 
 echo "🗜 Paso 2: Reoptimizando WebP existentes > ${MAX_SIZE_KB} KB o > ${MAX_W}x${MAX_H}..."
@@ -384,10 +421,10 @@ for img_root in "${IMAGES_DIRS[@]}"; do
     else
       errors=$((errors + 1))
     fi
-  done < <(find "$img_root" -type d \( -name "png" -o -name "gif" \) -prune -o -type f -iname "*.webp" -print0)
+  done < <(find "$img_root" -type d \( -name "png" -o -name "gif" -o -name "video" \) -prune -o -type f -iname "*.webp" -print0)
 done
 
-echo "🎬 Paso 3: Convirtiendo GIF nuevos a WebM..."
+echo "🎬 Paso 3: Convirtiendo GIF nuevos a WebM (${VIDEO_CODEC})..."
 for img_root in "${IMAGES_DIRS[@]}"; do
   [ -d "$img_root" ] || continue
 
@@ -402,7 +439,7 @@ for img_root in "${IMAGES_DIRS[@]}"; do
 
     if [ ! -f "$webm" ]; then
       gif_bytes=$(wc -c < "$gif")
-      if convert_gif_to_webm "$gif" "$webm" "$gif_bytes"; then
+      if encode_to_webm "$gif" "$webm" "$gif_bytes" "gif"; then
         converted_gifs=$((converted_gifs + 1))
         total_before_bytes=$((total_before_bytes + gif_bytes))
         total_after_bytes=$((total_after_bytes + LAST_AFTER_BYTES))
@@ -413,10 +450,43 @@ for img_root in "${IMAGES_DIRS[@]}"; do
     fi
 
     mv "$gif" "$subdir/"
-  done < <(find "$img_root" -type d \( -name "png" -o -name "gif" \) -prune -o -type f -iname "*.gif" -print0)
+  done < <(find "$img_root" -type d \( -name "png" -o -name "gif" -o -name "video" \) -prune -o -type f -iname "*.gif" -print0)
 done
 
-echo "🔍 Paso 4: Actualizando referencias en colecciones..."
+echo "📹 Paso 4: Convirtiendo videos (MP4/MKV/MOV/AVI/etc.) a WebM (${VIDEO_CODEC} + Opus)..."
+for img_root in "${IMAGES_DIRS[@]}"; do
+  [ -d "$img_root" ] || continue
+
+  while IFS= read -r -d '' vid; do
+    dir=$(dirname "$vid")
+    filename=$(basename "$vid")
+    base="${filename%.*}"
+    subdir="$dir/video"
+    webm="$dir/$base.webm"
+
+    mkdir -p "$subdir"
+
+    if [ ! -f "$webm" ]; then
+      vid_bytes=$(wc -c < "$vid")
+      if encode_to_webm "$vid" "$webm" "$vid_bytes" "video"; then
+        converted_videos=$((converted_videos + 1))
+        total_before_bytes=$((total_before_bytes + vid_bytes))
+        total_after_bytes=$((total_after_bytes + LAST_AFTER_BYTES))
+      else
+        errors=$((errors + 1))
+        continue
+      fi
+    fi
+
+    mv "$vid" "$subdir/"
+  done < <(find "$img_root" -type d \( -name "png" -o -name "gif" -o -name "video" \) -prune -o -type f \( \
+      -iname "*.mp4" -o -iname "*.m4v" -o -iname "*.mkv" -o -iname "*.mov" \
+      -o -iname "*.avi" -o -iname "*.flv" -o -iname "*.wmv" -o -iname "*.ogv" \
+      -o -iname "*.mpeg" -o -iname "*.mpg" \
+    \) -print0)
+done
+
+echo "🔍 Paso 5: Actualizando referencias en colecciones..."
 for content_dir in "${CONTENT_DIRS[@]}"; do
   if [ ! -d "$content_dir" ]; then
     echo "⚠️  Colección no encontrada, omitiendo: $content_dir"
@@ -424,7 +494,7 @@ for content_dir in "${CONTENT_DIRS[@]}"; do
   fi
 
   while IFS= read -r -d '' post; do
-    # 4a. Referencias .png/.jpg/.jpeg → .webp
+    # 5a. Referencias .png/.jpg/.jpeg → .webp
     while IFS= read -r ref; do
       [ -n "$ref" ] || continue
       webp_path="${ref%.*}.webp"
@@ -442,7 +512,7 @@ for content_dir in "${CONTENT_DIRS[@]}"; do
       fi
     done < <(grep -oiE 'assets/(posts|news)/[^"'\'' )>]+\.(png|jpe?g)' "$post" | sort -u || true)
 
-    # 4b. Referencias Markdown ![alt](...gif) → <video> con .webm
+    # 5b. Referencias Markdown ![alt](...gif) → <video autoplay loop muted playsinline>
     while IFS= read -r ref; do
       [ -n "$ref" ] || continue
       webm_path="${ref%.*}.webm"
@@ -465,10 +535,35 @@ for content_dir in "${CONTENT_DIRS[@]}"; do
         echo "⚠️  No actualizado en $post: no existe $webm_path ni $ref en disco (revisar ruta)"
       fi
     done < <(grep -oiE 'assets/(posts|news)/[^"'\'' )>]+\.gif' "$post" | sort -u || true)
+
+    # 5c. Referencias de video (mp4/mkv/mov/etc.) → .webm (con controls si era ![alt](...), o actualiza src y type)
+    while IFS= read -r ref; do
+      [ -n "$ref" ] || continue
+      webm_path="${ref%.*}.webm"
+
+      if [ -f "$webm_path" ]; then
+        echo "📹 Actualizando video en $post: $ref → $webm_path"
+        escaped_ref=$(printf '%s\n' "$ref" | sed 's/[][\\.*^$|()+?{}]/\\&/g')
+        escaped_webm=$(printf '%s\n' "$webm_path" | sed 's/[\\&|]/\\&/g')
+
+        sed -i -E \
+          -e "s|!\[([^]]+)\]\(([^)]*)${escaped_ref}([[:space:]]+\"[^\"]*\")?\)|<video controls playsinline preload=\"metadata\" aria-label=\"\1\"><source src=\"\2${escaped_webm}\" type=\"video/webm\"></video>|g" \
+          -e "s|!\[\]\(([^)]*)${escaped_ref}([[:space:]]+\"[^\"]*\")?\)|<video controls playsinline preload=\"metadata\"><source src=\"\1${escaped_webm}\" type=\"video/webm\"></video>|g" \
+          -e "s|(<source[^>]*${escaped_ref}[^>]*type=[\"'])video/[^\"']*([\"'])|\1video/webm\2|g" \
+          -e "s|(<source[^>]*type=[\"'])video/[^\"']*([\"'][^>]*${escaped_ref})|\1video/webm\2|g" \
+          -e "s|${escaped_ref}|${escaped_webm}|g" \
+          "$post"
+        updated_video_refs=$((updated_video_refs + 1))
+      elif [ -f "$ref" ]; then
+        echo "⚠️  No actualizado en $post: existe $ref pero no $webm_path (¿error de ffmpeg?)"
+      else
+        echo "⚠️  No actualizado en $post: no existe $webm_path ni $ref en disco (revisar ruta)"
+      fi
+    done < <(grep -oiE 'assets/(posts|news)/[^"'\'' )>]+\.(mp4|m4v|mkv|mov|avi|flv|wmv|ogv|mpe?g)' "$post" | sort -u || true)
   done < <(find "$content_dir" -type f \( -iname "*.md" -o -iname "*.markdown" \) -print0)
 done
 
-total_processed=$((converted_new + reoptimized_webp + converted_gifs))
+total_processed=$((converted_new + reoptimized_webp + converted_gifs + converted_videos))
 
 echo ""
 echo "══════════════════════════════════════════════════"
@@ -477,10 +572,12 @@ echo "════════════════════════�
 echo "  Imágenes nuevas convertidas  : $converted_new"
 echo "  WebP existentes reoptimizadas: $reoptimized_webp"
 echo "  GIF convertidos a WebM       : $converted_gifs"
+echo "  Videos convertidos a WebM    : $converted_videos"
 echo "  Omitidas (ya dentro de tope) : $skipped_ok"
 echo "  Omitidas (animadas WebP/otr.): $skipped_anim"
 echo "  Referencias .md → WebP       : $updated_refs"
-echo "  Referencias .md → <video>    : $updated_gif_refs"
+echo "  Referencias .md GIF → <video>: $updated_gif_refs"
+echo "  Referencias .md video → WebM : $updated_video_refs"
 echo "  Errores                      : $errors"
 if (( total_processed > 0 )); then
   echo "──────────────────────────────────────────────────"
