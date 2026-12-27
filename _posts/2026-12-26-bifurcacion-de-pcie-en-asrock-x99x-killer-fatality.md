@@ -297,7 +297,7 @@ La explicación técnica es que en estas X99, **IOU2** (PCIE5) ya estaba contemp
 
 Dejando el *VarStore* **0x531** (PCIE3) en *0xFF* (Auto, que ya es por default así) y **0x539** (PCIE5) en *0x00* (x4x4), la bifurcación en **PCIE5** trabaja de forma estable: HWiNFO64 muestra dos puertos independientes (PCI Express x4 Bus #1 y Bus #2), permitiendo montar hasta 2 NVMe en **PCIE5** con la bifurcadora **4M2-X16** y sumar un **3.º NVMe en PCIE3** con un adaptador simple x4-a-M.2.
 
-<video src="{{ '/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/victoria-con-los-dos-nvme-en-pcie5-bifurcado.mp4' | relative_url }}" width="100%" controls></video>
+<video src="{{ '/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/victoria-con-los-dos-nvme-en-pcie5-bifurcado.webm' | relative_url }}" width="100%" controls></video>
 
 Para validar que no haya degradación de enlace ni errores de lectura/escritura al exigir los discos en simultáneo, se corrieron pruebas de velocidad y diagnóstico con **Victoria 5.37**, **HDDScan** y **CrystalDiskMark**.
 
