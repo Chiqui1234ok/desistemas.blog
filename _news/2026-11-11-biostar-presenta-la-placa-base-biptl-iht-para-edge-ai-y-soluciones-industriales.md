@@ -10,7 +10,7 @@ tags: biostar, hardware, edge ai, intel, panther lake, aiot, industrial
 
 Biostar, fabricante especializado en soluciones de inteligencia artificial de tipo "Edge AI", computación industrial y componentes de almacenamiento, ha anunciado el lanzamiento de la [BIPTL-IHT](https://www.biostar.com.tw/app/en/ipc/introduction.php). Para reforzar su estilo "edge", puede mantener conexiones a internet en lugares remotos gracias a su slot SIM con soporte para 4G/5G.
 
-![Detalle de la placa base industrial BIPTL-IHT]({{ base.url }}/assets/news/biostar-presenta-la-placa-base-biptl-iht-para-edge-ai-y-soluciones-industriales/BIPTL-IHT.png)
+![Detalle de la placa base industrial BIPTL-IHT]({{ base.url }}/assets/news/biostar-presenta-la-placa-base-biptl-iht-para-edge-ai-y-soluciones-industriales/BIPTL-IHT.webp)
 
 Esta placa base industrial con formato Thin Mini-ITX ha sido diseñada para sistemas inteligentes de Edge AI, despliegues de AIoT, plataformas de automatización y aplicaciones avanzadas de integración de sistemas. Por esta razón, incorpora puerto GPIO de 8 bits y seis puertos COM.
 

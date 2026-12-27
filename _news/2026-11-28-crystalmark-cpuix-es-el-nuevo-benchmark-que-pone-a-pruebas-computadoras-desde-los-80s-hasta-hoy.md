@@ -2,7 +2,7 @@
 layout: post
 title: "CrystalMark CPUix es el nuevo benchmark que pone a prueba computadoras desde los 80s hasta el día de hoy"
 description: "Un único software de benchmarking permite comparar desde equipos 386 hasta procesadores de última generación."
-image: "assets/news/2026-11-28-crystalmark-cpuix-es-el-nuevo-benchmark-que-pone-a-pruebas-computadoras-desde-los-80s-hasta-hoy/portada.png"
+image: "assets/news/2026-11-28-crystalmark-cpuix-es-el-nuevo-benchmark-que-pone-a-pruebas-computadoras-desde-los-80s-hasta-hoy/portada.webp"
 date: 2026-11-28 19:11:00 -0300
 categories: [hardware]
 tags: benchmark, benchmarking, cpu, procesadores, retro pc
@@ -10,7 +10,7 @@ tags: benchmark, benchmarking, cpu, procesadores, retro pc
 
 El desarrollador Noriyuki Miyazaki promete un benchmark con compatibilidad completa entre microarquitecturas muy distintas, y sistemas operativos tan veteranos como Windows 95. En términos de compatibilidad de hardware y software, la herramienta evaluará procesadores tan antiguos como el Intel 386 y sistemas operativos tan veteranos como Windows 95.
 
-![PC 486 Turbo Windows 98]({{ base.url }}/assets/news/2026-11-28-crystalmark-cpuix-es-el-nuevo-benchmark-que-pone-a-pruebas-computadoras-desde-los-80s-hasta-hoy/portada.png)
+![PC 486 Turbo Windows 98]({{ base.url }}/assets/news/2026-11-28-crystalmark-cpuix-es-el-nuevo-benchmark-que-pone-a-pruebas-computadoras-desde-los-80s-hasta-hoy/portada.webp)
 
 Miyazaki señala que la futura aplicación CPUix admitirá entornos de 16 colores, lo que será de gran ayuda para quienes se encuentran en el extremo más antiguo y veterano del espectro del hardware retro de PC. Incluso esta interfaz de colores limitados contará con un tema base en color marrón, tal como se muestra en el gráfico del anuncio.
 

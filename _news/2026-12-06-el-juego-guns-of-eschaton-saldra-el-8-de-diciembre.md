@@ -23,4 +23,4 @@ El juego sitúa al jugador en un escenario apocalíptico de temática western, c
 
 La propuesta exige un análisis meticuloso de los enemigos y una gestión precisa de los recursos, permitiendo desarrollar un estilo de juego propio mediante el uso de combate y elementos espirituales. El título estará disponible el martes 8 de diciembre y ya permite la descarga de su demo.
 
-![Guns of Eschaton (steam)]({{ base.url }}/assets/news/2026-12-06-resumen-semanal-de-lanzamientos-de-videojuegos-semana-50/zguns-of-eschaton-steam.png)
+![Guns of Eschaton (steam)]({{ base.url }}/assets/news/2026-12-06-resumen-semanal-de-lanzamientos-de-videojuegos-semana-50/zguns-of-eschaton-steam.webp)

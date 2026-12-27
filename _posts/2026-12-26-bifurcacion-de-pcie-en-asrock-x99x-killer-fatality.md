@@ -12,7 +12,7 @@ image: "/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatal
 
 Este artículo es un tutorial con tintes de story-telling. Se va a enseñar cómo activar la bifurcación PCI-E de la forma más general posible, para que el lector aprenda algunos fundamentos y pueda adaptar este trabajo específicamente a su placa base. **Absolutamente todos los motherboards con chipset X99 incluyen el módulo privativo de Intel (IntelRCSetup) que admite bifurcación, a pesar de que la interfaz de la BIOS UEFI no lo muestre**. En esta guía se enseña cómo habilitar la bifurcación del PCI-Express, cómo se puede saber el ID del conector en el que se debe trabajar y como alterar la variable del firmware que lo hace posible **sin necesidad de modificar la BIOS**. 
 
-![Fusión Dragon Ball]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/dbz-fusion.gif)
+![Fusión Dragon Ball]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/dbz-fusion.gif)
 
 > Cada vez que le decía a un amigo "pude bifurcar! ahora tengo los dos NVME en un mismo slot, por fin!" no paraba de pensar en las fusiones de Dragon Ball 😂
 
@@ -28,7 +28,7 @@ El tercer slot largo (**PCIE5**, x8 pero en formato x16) bifurcó sin problemas 
 
 Para mayor entendimiento, en esta foto se ven los tres slots PCI-Express en formato X16. Este artículo **no hablará en ningún momento de los slots PCI-E x1, que son generación 2 y provienen del chipset**. El tutorial viene por la necesidad de lograr un mejor aprovechamiento de las líneas provenientes del procesador.
 
-![Zócalos PCI-Express del motherboard]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/x99x-killer-fatality-pcie-slots.webp)
+![Zócalos PCI-Express del motherboard]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/x99x-killer-fatality-pcie-slots.webp)
 
 ## Interfaz gráfica de la BIOS UEFI
 
@@ -38,7 +38,7 @@ Para el caso de este motherboard ASRock, se intentó modificar el firmware para 
 
 En el caso de las placas base chinas que carecen de interfaces visuales personalizadas y se ven como una "BIOS legacy", casi todas poseen la pestaña **IntelRCSetup** y pueden bifurcar sin necesidad de editar nada (o modificando el firmware directamente). Ejemplo:
 
-![Pestaña de opciones "IntelRCSetup" en motherboards Chinos]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/intelrcsetup-en-placas-chinas.png)
+![Pestaña de opciones "IntelRCSetup" en motherboards Chinos]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/intelrcsetup-en-placas-chinas.webp)
 
 ## ¿En qué consiste la bifurcación del PCI Express?
 
@@ -60,7 +60,7 @@ Para los curiosos, dejo ejemplos de los valores que contiene la NVRAM y que no e
 
 Es un grupo de configuraciones que se guardan en la NVRAM de los chips SPI (que contienen la UEFI). 
 
-![Sistema dual bios de ASRock, conformado por dos chips SPI Winbond 25Q128FVIQ]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/chips-spi-dual-bios.png)
+![Sistema dual bios de ASRock, conformado por dos chips SPI Winbond 25Q128FVIQ]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/chips-spi-dual-bios.webp)
 
 > En la foto de arriba se pueden ver los dos chips que almacenan la bios (BIOS A y BIOS B).
 
@@ -78,7 +78,7 @@ Si bien en este tutorial no se va a usar para nada este programador (sólo neces
 
 En este tutorial se utiliza un adaptador pasivo cuádruple **4M2-X16 REV:1.5** (clon OEM de la **JEYI iHyper-Pro**).
 
-![Adaptador bifurcador y placa x4 a nvme]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/placa-bifurcadora-y-placa-nvme.jpeg)
+![Adaptador bifurcador y placa x4 a nvme]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/placa-bifurcadora-y-placa-nvme.webp)
 
 ### Considero que es interesante, dentro de las placas baratas
 
@@ -87,13 +87,13 @@ En este tutorial se utiliza un adaptador pasivo cuádruple **4M2-X16 REV:1.5** (
 
 > Los vínculos en Gen 1 y 2 son muy sencillos. A partir de PCI-E Gen 3 (8 GT/s) ocurre la parte más pesada del entrenamiento: el Link Equalization (EQ). Transmisor y receptor prueban distintos presets de voltaje, pre-énfasis (pre-shoot / de-emphasis) y filtros adaptativos para compensar la atenuación del PCB, la capacitancia del slot y las interferencias (crosstalk), buscando limpiar el camino de la señal lo máximo posible.
 
-![Adaptador pasivo cuádruple 4M2-X16 REV 1.5]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/adaptador-pcie-4m2-x16-rev15.png)
+![Adaptador pasivo cuádruple 4M2-X16 REV 1.5]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/adaptador-pcie-4m2-x16-rev15.webp)
 
 ## Investigación sobre nombres de los 3 zócalos PCI-E
 
 Tuve que ocupar los puertos PCIE3 y 5 para que el motherboard no los oculte al querer listarlos en HWInfo, y ver con claridad qué número/ID tenían esos dos zócalos PCI-E. Para esto, coloqué un NVME (adaptador mediante) en el segundo conector PCI-E x16 y una placa WiFi en el último zócalo x8. Sin modificar la NVRAM aún, HWInfo lista los puertos así:
 
-![Baseline en HWInfo con el firmware y NVRAM sin tocar]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/hwinfo64-linea-base-pcie3-x16-pcie5-x8.webp)
+![Baseline en HWInfo con el firmware y NVRAM sin tocar]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/hwinfo64-linea-base-pcie3-x16-pcie5-x8.webp)
 
 A partir del análisis del firmware **P3.40**, los *offsets* de bifurcación en **IntelSetup** se mapean de esta forma:
 
@@ -112,7 +112,7 @@ En este baseline que realicé antes de modificar la NVRAM, ***HWiNFO64*** mostra
 
 En un primer intento se probó editar la variable **IntelSetup** (tamaño **0x17C7**) usando **RU.EFI**, pero esa herramienta presentó un *bug* grave al leer variables UEFI desde el Shell: en lugar de mostrar la NVRAM real, mostraba basura residual del propio UEFI Shell (texto como **NVALUES** y **SHELL_SUCCESS**).
 
-![Bug de lectura en RU.EFI mostrando memoria residual del UEFI Shell]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/ru-efi-bug-memoria-intelsetup.png)
+![Bug de lectura en RU.EFI mostrando memoria residual del UEFI Shell]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/ru-efi-bug-memoria-intelsetup.webp)
 
 > Guardar ese *buffer* corrupto puede dañar la configuración en NVRAM y vas a tener que borrarla con un Clear CMOS. Si estás experimentando lo mismo con RU.EFI, se debe salir con el atajo ALT + Q. Este tutorial presenta una [mejor solución](#cómo-preparar-el-pendrive-con-setup_varefi-y-configurar-la-bios).
 
@@ -124,7 +124,7 @@ Vamos a crear un pendrive booteable con una herramienta que va a permitir aplica
 
 Es un buen momento para colocar una pila CR2032 nueva al motherboard 😁 Así, evitamos que se haga un clear cmos un día que cortemos la corriente. Se está tratando con un motherboard producido alrededor del 2015, así que ya tocaría el cambio...
 
-![Pila nueva marca Philips]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/pila-x99x-killer.png)
+![Pila nueva marca Philips]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/pila-x99x-killer.webp)
 
 > A tener en cuenta: en esta guía, se utiliza la letra de unidad **E:** para referirse al pendrive 2.0 de 32GB utilizado en este proceso.
 
@@ -136,7 +136,7 @@ Es un buen momento para colocar una pila CR2032 nueva al motherboard 😁 Así, 
 
 2. Se procede a descargar **setup_var.efi** desde el [repositorio oficial de datasone/setup_var.efi en GitHub](https://github.com/datasone/setup_var.efi/releases).
 
-![Explicación de qué archivo bajar en GitHub]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/descargar-setup-var-efi.png)
+![Explicación de qué archivo bajar en GitHub]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/descargar-setup-var-efi.webp)
 
 3. Copiar **setup_var.efi** en la raíz del pendrive (E:\setup_var.efi).
 
@@ -165,11 +165,11 @@ Como las BIOS comerciales de ASRock X99 no exponen los menús de bifurcación en
    - Abrí la ROM X99XK3.40 con ***UEFITool*** ([Descargar UEFITool NE](https://github.com/LongSoft/UEFITool/releases))
    - Presionar **Ctrl + F**. En la ventana que se abre, elegir la pestaña **Text** y buscar cadenas como IOU0 o IIO PCI-E Port:
 
-![Búsqueda de "IOU0" en cadenas de texto. UefiTool]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/uefitool-busqueda.png)
+![Búsqueda de "IOU0" en cadenas de texto. UefiTool]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/uefitool-busqueda.webp)
 
 3. Se deben seguir estos pasos tal cuál en la imágen. Luego del paso dos que se muestra en la imágen de debajo, toca pulsar clic derecho del mouse sobre ese nodo (32 Image Section) y elegir **Extract body...**, para luego guardarlo con el nombre por default.
 
-![Selección de clave para extraer sus datos]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/uefitool-extract-body.png)
+![Selección de clave para extraer sus datos]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/uefitool-extract-body.webp)
 
 > En el caso del tutorial, el archivo generado a partir de la extracción tiene el nombre **Section_PE32_image_Platform_Platform_body.efi**.
 
@@ -267,7 +267,7 @@ Esto revela que el valor 0 equivale a x4x4. En hexadecimal, el valor numérico "
 
 Se debe encender el equipo con el pendrive conectado. Apenas muestra el logo de ASRock, se presiona repetidamente **F11** para entrar al menú de selección de booteo, y se elije la entrada **UEFI:** correspondiente al pendrive que se configuró en [el punto #1](#1-descarga-y-armado-del-pendrive-booteable).
 
-![Selección de almacenamiento a bootear]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/seleccion-de-pendrive-uefi-armado.png)
+![Selección de almacenamiento a bootear]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/seleccion-de-pendrive-uefi-armado.webp)
 
 > En el caso del tutorial, es la unidad Kingston DataTraveler 32 GB.
 
@@ -287,7 +287,7 @@ Es clave usar `reset -s` para apagar el equipo por completo (es decir, un *cold 
 
 Al aplicar el valor **0x00** en el offset **0x531** (PCIE3), el comportamiento reveló el techo del firmware de ASRock: en lugar de bajar a x4, Root Port 2a quedó clavado en x8. Al intentar forzar **0x02** (equivalente a x8x4x4), el slot directamente dejó de detectar el SSD; y al probar **0x03** (x8x8) con dos NVMe en la tarjeta **4M2-X16**, nunca apareció Root Port 2c a pesar de agotar todas las posibilidades de slots en la placa bifurcadora.
 
-![HWiNFO64 mostrando PCIE5 bifurcado en dos buses x4 y PCIE3 recortado a x8]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/hwinfo64-pcie3-prueba-x8x8-un-solo-nvme.webp)
+![HWiNFO64 mostrando PCIE5 bifurcado en dos buses x4 y PCIE3 recortado a x8]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/hwinfo64-pcie3-prueba-x8x8-un-solo-nvme.webp)
 
 Este mismo bloqueo ya había sido documentado en la placa hermana **ASRock X99 Extreme6/3.1** (que comparte exactamente los mismos offsets *0x531*, *0x535* y *0x539*). En un [hilo técnico de Win-Raid](https://winraid.level1techs.com/t/bifurcate-asrock-x99-extreme6-3-1/36465), varios usuarios confirmaron que, incluso con una tarjeta **ASUS Hyper M.2**, los slots **x16** nunca lograban ver más de un disco, mientras que el slot **PCIE5** (x8) levantaba ambos NVMe sin problemas. Algo similar se discutió en los [foros oficiales de ASRock](https://forum.asrock.com/x99-bifurcation_topic19897.html), donde quedó claro que las BIOS de escritorio de esa generación omitieron el soporte completo en IOU0 e IOU1.
 
@@ -297,11 +297,11 @@ La explicación técnica es que en estas X99, **IOU2** (PCIE5) ya estaba contemp
 
 Dejando el *VarStore* **0x531** (PCIE3) en *0xFF* (Auto, que ya es por default así) y **0x539** (PCIE5) en *0x00* (x4x4), la bifurcación en **PCIE5** trabaja de forma estable: HWiNFO64 muestra dos puertos independientes (PCI Express x4 Bus #1 y Bus #2), permitiendo montar hasta 2 NVMe en **PCIE5** con la bifurcadora **4M2-X16** y sumar un **3.º NVMe en PCIE3** con un adaptador simple x4-a-M.2.
 
-<video src="{{ '/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/victoria-con-los-dos-nvme-en-pcie5-bifurcado.mp4' | relative_url }}" width="100%" controls></video>
+<video src="{{ '/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/victoria-con-los-dos-nvme-en-pcie5-bifurcado.mp4' | relative_url }}" width="100%" controls></video>
 
 Para validar que no haya degradación de enlace ni errores de lectura/escritura al exigir los discos en simultáneo, se corrieron pruebas de velocidad y diagnóstico con **Victoria 5.37**, **HDDScan** y **CrystalDiskMark**.
 
-![Pruebas con HDDScan de ambos NVMEs]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/pruebas-hddscan-nvmes.png)
+![Pruebas con HDDScan de ambos NVMEs]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/pruebas-hddscan-nvmes.webp)
 
 Vale aclarar que esta limitación en el segundo slot x16 (PCIE3) es propia de las BIOS comerciales de **ASRock X99** de aquella época. 
 
@@ -311,7 +311,7 @@ Vale aclarar que esta limitación en el segundo slot x16 (PCIE3) es propia de la
 
 Sacarle el jugo a estos motherboards ASRock implica aceptar algunas mañas del firmware original, pero lograr **x4x4** estable en **PCIE5** con **setup_var.efi** resuelve el problema sin tener que flashear una BIOS modificada ni arriesgar la placa. 
 
-![Puerto USB 2.0 en el PCB]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/puerto-usb-2-en-el-pcb.png)
+![Puerto USB 2.0 en el PCB]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/puerto-usb-2-en-el-pcb.webp)
 
 > Para colmo, esta placa base tiene un USB 2.0, el cuál voy a usar seguramente para dejar un pendrive listo con las herramientas UEFI para volver a parchear la NVRAM, en caso de que tenga que hacerle un clear CMOS.
 

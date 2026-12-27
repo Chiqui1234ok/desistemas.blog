@@ -14,7 +14,7 @@ La tendencia de poner pantallas en todos lados parece no tener fin. ***Thermalri
 
 Si buscás estética y monitoreo al mismo tiempo, este dispositivo busca cubrir ambos flancos. El panel tiene un tamaño de **4.58 pulgadas** con una resolución de **320x960** y alcanza un brillo pico de **500 nits**, una cifra similar a la que suelen tener los sistemas de refrigeración líquida con pantallas. 
 
-![alt text]({{ base.url }}/assets/news/2026-12-25-un-soporte-para-gpu-con-pantalla-lcd-incorporada-thermalright/thermalright-panel.png)
+![alt text]({{ base.url }}/assets/news/2026-12-25-un-soporte-para-gpu-con-pantalla-lcd-incorporada-thermalright/thermalright-panel.webp)
 
 Para que el panel funcione, vas a necesitar conectar un cable **USB** a la placa madre (el clásico header USB interno), ya que no es solo un soporte pasivo. A través del software propio de ***Thermalright***, podés configurar lo siguiente:
 

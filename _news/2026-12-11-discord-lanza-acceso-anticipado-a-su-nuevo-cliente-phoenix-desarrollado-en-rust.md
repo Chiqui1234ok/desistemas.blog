@@ -18,7 +18,7 @@ La transición a Phoenix puede realizarse de manera individual por dispositivo a
 
 Según la información proporcionada por la empresa, la aplicación Phoenix ofrece una apertura más rápida y consume una fracción de la memoria RAM y la capacidad de procesamiento (CPU) en comparación con la versión actual basada en Electron. Teóricamente, esta mejora de eficiencia permitiría liberar recursos para el funcionamiento de otros programas y videojuegos. Aunque la página de soporte no especifica cifras exactas, hace pocas semanas se posteó en X el dato de que consumía aproximadamente solo 300 MB de RAM.
 
-![El uso de memoria de Discord es muy inferior]({{ base.url }}/assets/news/2026-12-11-discord-lanza-acceso-anticipado-a-su-nuevo-cliente-phoenix-desarrollado-en-rust/uso-memoria-discord-rust.png)
+![El uso de memoria de Discord es muy inferior]({{ base.url }}/assets/news/2026-12-11-discord-lanza-acceso-anticipado-a-su-nuevo-cliente-phoenix-desarrollado-en-rust/uso-memoria-discord-rust.webp)
 
 A nivel técnico, la versión de escritorio utiliza GPUI, el marco de interfaz de usuario desarrollado por el equipo de edición de Zed. Por su parte, las aplicaciones móviles mantienen sus interfaces nativas, pero comparten la lógica subyacente con la versión de escritorio mediante Rust.
 

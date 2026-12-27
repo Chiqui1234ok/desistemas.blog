@@ -9,7 +9,7 @@ tags: pendrive, booteable, rufus, ventoy, disco usb, disco sata
 
 # Introducción
 
-![PC con motherboard Biostar TA790GX A3+, con problemas para instalar desde USB 3.0]({{ base.url }}/assets/posts/si-el-pendrive-usb-booteable-no-te-funciona-proba-esto/pc-biostar-ta790gx-a3.png)
+![PC con motherboard Biostar TA790GX A3+, con problemas para instalar desde USB 3.0]({{ base.url }}/assets/posts/si-el-pendrive-usb-booteable-no-te-funciona-proba-esto/pc-biostar-ta790gx-a3.webp)
 
 Si se está en presencia de una máquina vieja como la de la foto (BIOS legacy) y se experimentan problemas como los siguientes, en este post se explica la solución:
 
@@ -37,13 +37,13 @@ Es importante utilizar un disco SATA, para eliminar cualquier problema introduci
 
 Por ejemplo, nuestro salvador es disco de notebook Samsung Spinpoint 250GB de 2,5".
 
-![Samsung Spinpoint 250GB]({{ base.url }}/assets/posts/si-el-pendrive-usb-booteable-no-te-funciona-proba-esto/samsung-spinpoint-250gb.png)
+![Samsung Spinpoint 250GB]({{ base.url }}/assets/posts/si-el-pendrive-usb-booteable-no-te-funciona-proba-esto/samsung-spinpoint-250gb.webp)
 
 Teniendo ya descargada la ISO que se desea utilizar en la PC que requiere instalación de sistema operativo, y obviamente el disco dónde se va a colocar el instalador ya conectado a la PC, se deben seguir estos pocos pasos desde un equipo que ya tenga Windows o Linux instalado:
 
 1) Descargar Ventoy para tu sistema Windows/Linux desde [el sitio web oficial](https://www.ventoy.net/en/download.html).
 
-![Versiones de Ventoy]({{ base.url }}/assets/posts/si-el-pendrive-usb-booteable-no-te-funciona-proba-esto/ventoy-versions.png)
+![Versiones de Ventoy]({{ base.url }}/assets/posts/si-el-pendrive-usb-booteable-no-te-funciona-proba-esto/ventoy-versions.webp)
 
 2) Descomprimir Ventoy (archivo **ventoy-[version].zip**).
 
@@ -55,7 +55,7 @@ Teniendo ya descargada la ISO que se desea utilizar en la PC que requiere instal
 
 Se adjunta captura:
 
-![ventoy-options]({{ base.url }}/assets/posts/si-el-pendrive-usb-booteable-no-te-funciona-proba-esto/ventoy-options.png)
+![ventoy-options]({{ base.url }}/assets/posts/si-el-pendrive-usb-booteable-no-te-funciona-proba-esto/ventoy-options.webp)
 
 > En caso de que Ventoy no vea el disco que se debe usar para colocar la ISO del instalador, se debe presionar también el item "Show all devices".
 
@@ -63,7 +63,7 @@ Se adjunta captura:
 
 > Se utiliza el número 200, porque 232GB de fábrica menos 200GB de espacio al final del disco son 32GB **usables** exactos.
 
-![Se redimensiona el disco de Ventoy a 32GB]({{ base.url }}/assets/posts/si-el-pendrive-usb-booteable-no-te-funciona-proba-esto/ventoy-redimensionar-a-32gb.png)
+![Se redimensiona el disco de Ventoy a 32GB]({{ base.url }}/assets/posts/si-el-pendrive-usb-booteable-no-te-funciona-proba-esto/ventoy-redimensionar-a-32gb.webp)
 
 6) Se presiona el botón "Install" en la pantalla original de Ventoy, y se espera la instalación en el disco.
 

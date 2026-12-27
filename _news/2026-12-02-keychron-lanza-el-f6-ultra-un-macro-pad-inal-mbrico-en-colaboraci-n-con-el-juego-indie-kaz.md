@@ -14,7 +14,7 @@ Keychron ha expandido su línea de macro pads con la introducción del F6 Ultra,
 
 El modelo F6 Ultra KAZ SE presenta una carcasa de plástico con la marca de KAZ impresa en la parte frontal y teclas de perfil Cherry con acabado mediante sublimación de color. Este dispositivo se encuentra disponible en la tienda oficial de Keychron por un precio de 34,99 dólares, o por 39,99 dólares si se adquiere junto con una clave de Steam de KAZ.
 
-![Botón de espacio y control de volúmen]({{ base.url }}/assets/news/2026-12-02-keychron-lanza-el-f6-ultra-un-macro-pad-inal-mbrico-en-colaboraci-n-con-el-juego-indie-kaz/space-y-volume.png)
+![Botón de espacio y control de volúmen]({{ base.url }}/assets/news/2026-12-02-keychron-lanza-el-f6-ultra-un-macro-pad-inal-mbrico-en-colaboraci-n-con-el-juego-indie-kaz/space-y-volume.webp)
 
 ## Especificaciones y configuración
 

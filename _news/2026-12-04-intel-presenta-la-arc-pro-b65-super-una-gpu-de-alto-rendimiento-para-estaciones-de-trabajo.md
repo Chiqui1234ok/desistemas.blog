@@ -2,7 +2,7 @@
 layout: post
 title: "Intel presenta la Arc Pro B65 Super, una GPU de alto rendimiento para estaciones de trabajo"
 description: "La nueva Arc Pro B65 Super de Intel ofrece mayores frecuencias y potencia para optimizar tareas de inferencia de IA en entornos profesionales."
-image: /assets/news/2026-12-04-intel-presenta-la-arc-pro-b65-super-una-gpu-de-alto-rendimiento-para-estaciones-de-trabajo/portada-b65.png
+image: /assets/news/2026-12-04-intel-presenta-la-arc-pro-b65-super-una-gpu-de-alto-rendimiento-para-estaciones-de-trabajo/portada-b65.webp
 date: 2026-12-04 11:34:30 -0300
 categories: [hardware]
 tags: intel, arc pro, b65 super, gpu, workstation, hardware
@@ -10,7 +10,7 @@ tags: intel, arc pro, b65 super, gpu, workstation, hardware
 
 Intel ha introducido la tarjeta gráfica Arc Pro B65 Super, una versión de mayor rendimiento dentro de su catálogo de GPUs para estaciones de trabajo. Aunque esta variante mantiene el núcleo gráfico estándar Arc Pro B65 con 20 núcleos Xe2, permite a los socios AIB implementar frecuencias de reloj y límites de potencia más exigentes.
 
-![portada]({{ base.url }}/assets/news/2026-12-04-intel-presenta-la-arc-pro-b65-super-una-gpu-de-alto-rendimiento-para-estaciones-de-trabajo/portada-b65.png)
+![portada]({{ base.url }}/assets/news/2026-12-04-intel-presenta-la-arc-pro-b65-super-una-gpu-de-alto-rendimiento-para-estaciones-de-trabajo/portada-b65.webp)
 
 ## Especificaciones técnicas y rendimiento
 

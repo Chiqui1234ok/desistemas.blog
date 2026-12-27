@@ -15,7 +15,7 @@ La crisis global de la memoria ya impacta hasta los cartuchos de juegos de Ninte
 
 De acuerdo con los datos, un cartucho de 64 GB para la Switch 2 tiene un coste de fabricación para los editores de entre 17 y 20 dólares por unidad. En contraste, una "Game-Key Card" (tarjeta de clave de juego) tiene un coste aproximado de 10 dólares. Como punto de comparación, la fabricación de un disco para PlayStation o Xbox ronda los 9 dólares.
 
-![Cartucho de Kirby]({{ base.url }}/assets/news/2026-12-05-el-aumento-de-los-costes-de-nand-impulsa-el-uso-de-tarjetas-de-clave-de-juego-en-la-switch-2/kirby-and-the-world-beyond.png)
+![Cartucho de Kirby]({{ base.url }}/assets/news/2026-12-05-el-aumento-de-los-costes-de-nand-impulsa-el-uso-de-tarjetas-de-clave-de-juego-en-la-switch-2/kirby-and-the-world-beyond.webp)
 
 Esta situación se ha hecho evidente tras la confirmación de que *Kirby and the World Beyond* se distribuirá físicamente únicamente mediante una Game-Key Card de 80 dólares, un precio de 10 dólares superior al de su versión digital. Este es el primer caso en el que Nintendo utiliza dicho formato para un título de su propio catálogo, justificando la decisión bajo la premisa de seleccionar "el formato más adecuado para cada juego según su contenido".
 

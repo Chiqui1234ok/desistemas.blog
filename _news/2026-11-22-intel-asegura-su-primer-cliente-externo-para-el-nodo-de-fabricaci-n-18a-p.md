@@ -2,7 +2,7 @@
 layout: post
 title: "Intel asegura su primer cliente externo para el nodo de fabricación 18A-P"
 description: "La compañía confirma la firma de un contrato para su avanzado proceso de fabricación 18A-P, reforzando su división de fundición."
-image: "assets/news/2026-11-22-intel-asegura-su-primer-cliente-externo-para-el-nodo-de-fabricaci-n-18a-p/lip-bu-tan-el-hombre-que-intenta-salvar-a-intel.png"
+image: "assets/news/2026-11-22-intel-asegura-su-primer-cliente-externo-para-el-nodo-de-fabricaci-n-18a-p/lip-bu-tan-el-hombre-que-intenta-salvar-a-intel.webp"
 date: 2026-11-22 13:31:35 -0300
 categories: [hardware]
 tags: intel, 18a-p, semiconductor, foundry, fabricación, tecnología
@@ -10,7 +10,7 @@ tags: intel, 18a-p, semiconductor, foundry, fabricación, tecnología
 
 Intel logró captar a su primer cliente externo para su nodo de fabricación 18A-P. El CEO de la compañía, Lip-Bu Tan, confirmó la firma de este acuerdo manteniendo la identidad del cliente bajo anonimato. La información fue inicialmente reportada por [CNBC](https://www.cnbc.com/2026/11/18/intel-first-18a-foundry-customer.html) durante el TomorrowX Summit en Austin, y posteriormente el CTO de Intel, Pushkar Ranade, [confirmó a través de X](https://x.com/magicsilicon/status/2123106416718381428) que el contrato se centra específicamente en el **nodo 18A-P**.
 
-![Lip-Bu Tan, el hombre que intenta salvar a Intel]({{ base.url }}/assets/news/2026-11-22-intel-asegura-su-primer-cliente-externo-para-el-nodo-de-fabricaci-n-18a-p/lip-bu-tan-el-hombre-que-intenta-salvar-a-intel.png)
+![Lip-Bu Tan, el hombre que intenta salvar a Intel]({{ base.url }}/assets/news/2026-11-22-intel-asegura-su-primer-cliente-externo-para-el-nodo-de-fabricaci-n-18a-p/lip-bu-tan-el-hombre-que-intenta-salvar-a-intel.webp)
 
 ## Características del nodo 18A-P
 
@@ -20,7 +20,7 @@ Aunque este acuerdo marca el primer contrato con un cliente externo, Intel ya em
 
 ## Contexto y desafíos del sector
 
-![Empleada de Intel observando el wafer de silicio producido en la tecnología Intel 18A]({{ base.url }}/assets/news/2026-11-22-intel-asegura-su-primer-cliente-externo-para-el-nodo-de-fabricaci-n-18a-p/fabricacion-nodo-18A.png)
+![Empleada de Intel observando el wafer de silicio producido en la tecnología Intel 18A]({{ base.url }}/assets/news/2026-11-22-intel-asegura-su-primer-cliente-externo-para-el-nodo-de-fabricaci-n-18a-p/fabricacion-nodo-18A.webp)
 
 A pesar del anuncio, los detalles técnicos siguen siendo limitados. Intel no reveló la identidad del cliente, los volúmenes de producción previstos ni el cronograma de entrega de los productos finales. Existen también ciertos matices respecto al término "primer cliente", dado que [Socionext mencionó en agosto](https://www.techpowerup.com/351688/socionext-broadens-soc-roadmap-with-intel-18a-p-process-technology) que utilizaría el nodo 18A-P para sus SoC personalizados.
 

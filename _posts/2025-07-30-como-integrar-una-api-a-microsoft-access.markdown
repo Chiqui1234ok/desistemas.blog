@@ -17,13 +17,13 @@ Desde el GitHub oficial se deja ver el archivo **JsonConverter.bas**, al cual se
 
 Se le hace clic al botón de copiar, como se indica en esta imagen:
 
-![Descargar código fuente]({{ base.url }}/assets/posts/como-integrar-una-api-a-microsoft-access/descargar-codigo-fuente.png)
+![Descargar código fuente]({{ base.url }}/assets/posts/como-integrar-una-api-a-microsoft-access/descargar-codigo-fuente.webp)
 
 ## 2. Importar el archivo en VBA
 
 En Access, se debe abrir "Microsoft Visual Basic para Aplicaciones" (editor VBA) con la combinación de teclas **ALT + F11**. Luego, se importa el archivo descargado desde **Archivo > Importar archivo...** (o se pega el código en un nuevo módulo).
 
-![Importar archivo JsonConverter.bas en el editor VBA]({{ base.url }}/assets/posts/como-integrar-una-api-a-microsoft-access/importar-archivo.png)
+![Importar archivo JsonConverter.bas en el editor VBA]({{ base.url }}/assets/posts/como-integrar-una-api-a-microsoft-access/importar-archivo.webp)
 
 ## 3. Revisar las referencias del editor VBA
 
@@ -32,7 +32,7 @@ Deben estar las siguientes referencias activadas (en el caso de Access 2016 se t
 - Microsoft Scripting Runtime
 - Microsoft XML, v6.0
 
-![Revisar las referencias del editor VBA]({{ base.url }}/assets/posts/como-integrar-una-api-a-microsoft-access/referencias-editor-vba.png)
+![Revisar las referencias del editor VBA]({{ base.url }}/assets/posts/como-integrar-una-api-a-microsoft-access/referencias-editor-vba.webp)
 
 Para abrir esta ventana, se accede a **Herramientas > Referencias** desde el editor VBA.
 
@@ -42,7 +42,7 @@ Para abrir esta ventana, se accede a **Herramientas > Referencias** desde el edi
 
 Para crear el módulo se debe apretar la combinación de teclas **ALT + F11**** para abrir el Editor VBA. Luego, se debe hacer clic derecho en la carpeta **Módulos > Insertar > Módulo**, tal cual muestra la siguiente imagen:
 
-![Cómo añadir un módulo desde el Editor VBA]({{ base.url }}/assets/posts/como-integrar-una-api-a-microsoft-access/anadir-modulo.png)
+![Cómo añadir un módulo desde el Editor VBA]({{ base.url }}/assets/posts/como-integrar-una-api-a-microsoft-access/anadir-modulo.webp)
 
 Allí se puede pegar el siguiente código de prueba, que hace una impresión en pantalla de un JSON.
 
@@ -64,7 +64,7 @@ TestJson
 
 Y presionamos la tecla `Enter` justo al terminar de escribir. Esto imprimirá `"¡Hola DeSistemas!"`, el valor de la clave `"saludo"` que indiqué antes. La prueba:
 
-![Mensaje parseado "¡Hola DeSistemas!"]({{ base.url }}/assets/posts/como-integrar-una-api-a-microsoft-access/hola-desistemas-json.png)
+![Mensaje parseado "¡Hola DeSistemas!"]({{ base.url }}/assets/posts/como-integrar-una-api-a-microsoft-access/hola-desistemas-json.webp)
 
 Con esta simple prueba nos aseguramos de que el parseador funciona y se instaló correctamente.
 De tal forma, cada vez que sea necesario parsear JSON, simplemente se llama a la función:

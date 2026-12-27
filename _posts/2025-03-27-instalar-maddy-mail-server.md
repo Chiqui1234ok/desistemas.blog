@@ -219,7 +219,7 @@ cat /var/lib/maddy/dkim_keys/inforce.cloud_default.dns
 
 Copiar el contenido completo del archivo (comienza con `v=DKIM1; k=rsa; p=...`) y crear un nuevo registro de tipo **TXT** en el panel DNS con el nombre `default._domainkey`:
 
-![Crear registro TXT para almacenar la clave DKIM]({{ base.url }}/assets/posts/instalar-maddy-mail-server/dkim-domainkey.png)
+![Crear registro TXT para almacenar la clave DKIM]({{ base.url }}/assets/posts/instalar-maddy-mail-server/dkim-domainkey.webp)
 
 # Política MTA-STS y TLS-RPT
 
@@ -258,11 +258,11 @@ cat /etc/letsencrypt/live/mx1.inforce.cloud/cert.pem
 
 Pegar el contenido completo (incluyendo `-----BEGIN CERTIFICATE-----` y `-----END CERTIFICATE-----`) en el campo *"Enter/Paste PEM format X.509 certificate here"* y completar las opciones como se muestra a continuación (utilizando uso `3` DANE-EE, selector `1` SPKI y tipo de coincidencia `1` SHA-256):
 
-![Formulario generador DANE TLSA]({{ base.url }}/assets/posts/instalar-maddy-mail-server/dane-tlsa-form.png)
+![Formulario generador DANE TLSA]({{ base.url }}/assets/posts/instalar-maddy-mail-server/dane-tlsa-form.webp)
 
 Al hacer clic en **Generate**, la herramienta devolverá los parámetros del registro:
 
-![Parámetros generados para TLSA]({{ base.url }}/assets/posts/instalar-maddy-mail-server/tlsa-parameters.png)
+![Parámetros generados para TLSA]({{ base.url }}/assets/posts/instalar-maddy-mail-server/tlsa-parameters.webp)
 
 Junto con una salida en formato de zona DNS similar a esta:
 
@@ -275,7 +275,7 @@ _25._tcp.mx1.inforce.cloud. IN TLSA 3 1 1 (
 
 Copiar los tres valores numéricos (`3`, `1`, `1`) y la cadena hexadecimal sin espacios ni saltos de línea. Luego, crear un registro de tipo **TLSA** en el panel DNS asociado al host del servidor MX (`_25._tcp.mx1`):
 
-![Registro TLSA configurado en el panel DNS]({{ base.url }}/assets/posts/instalar-maddy-mail-server/tlsa-record-terminado.png)
+![Registro TLSA configurado en el panel DNS]({{ base.url }}/assets/posts/instalar-maddy-mail-server/tlsa-record-terminado.webp)
 
 # Comprobar propagación y estado de DNS
 

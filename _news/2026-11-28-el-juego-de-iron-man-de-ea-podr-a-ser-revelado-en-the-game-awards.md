@@ -12,7 +12,7 @@ Se ha revelado, mediante una publicación accidental de la propia editora, que E
 
 EA simplemente admitió el error y redobló la apuesta: presentarán adelantos pronto.
 
-![Posteo en X]({{ base.url }}/assets/news/2026-11-28-el-juego-de-iron-man-de-ea-podr-a-ser-revelado-en-the-game-awards/capture-x.png)
+![Posteo en X]({{ base.url }}/assets/news/2026-11-28-el-juego-de-iron-man-de-ea-podr-a-ser-revelado-en-the-game-awards/capture-x.webp)
 
 ## Posible anuncio en The Game Awards
 

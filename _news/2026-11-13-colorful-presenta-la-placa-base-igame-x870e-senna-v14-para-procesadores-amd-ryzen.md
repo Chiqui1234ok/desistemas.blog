@@ -2,7 +2,7 @@
 layout: post
 title: "Colorful presenta la placa base iGame X870E Senna V14 para procesadores AMD Ryzen"
 description: "La nueva placa base de Colorful llega con soporte para Wi-Fi 7, memorias DDR5 de alta velocidad y un robusto diseño de suministro de energía."
-image: "https://desistemas.blog/assets/news/colorful-presenta-la-placa-base-igame-x870e-senna-v14-para-procesadores-amd-ryzen/igame-x870e-senna-v14-front.png"
+image: "https://desistemas.blog/assets/news/colorful-presenta-la-placa-base-igame-x870e-senna-v14-para-procesadores-amd-ryzen/igame-x870e-senna-v14-front.webp"
 date: 2026-11-13 17:37:22 -0300
 categories: [hardware]
 tags: colorful, amd, ryzen, x870e, motherboard, gaming, tecnología
@@ -10,7 +10,7 @@ tags: colorful, amd, ryzen, x870e, motherboard, gaming, tecnología
 
 Colorful ha lanzado oficialmente la iGame X870E Senna V14, una placa base de formato ATX con socket AM5 diseñada para procesadores AMD Ryzen. 
 
-![alt text]({{ base.url }}/assets/news/colorful-presenta-la-placa-base-igame-x870e-senna-v14-para-procesadores-amd-ryzen/igame-x870e-senna-v14-front.png)
+![alt text]({{ base.url }}/assets/news/colorful-presenta-la-placa-base-igame-x870e-senna-v14-para-procesadores-amd-ryzen/igame-x870e-senna-v14-front.webp)
 
 Este modelo destaca por un diseño de disipadores temáticos que incorpora al personaje Qi Xiaoxi en la armadura del disipador, el protector de E/S trasera y la placa posterior. La placa cuenta con un PCB de ocho capas y dimensiones de 305 x 244 mm.
 
@@ -26,7 +26,7 @@ En términos de conectividad de red, la iGame X870E Senna V14 incorpora un contr
 
 ## Conectividad de E/S y extras
 
-![alt text]({{ base.url }}/assets/news/colorful-presenta-la-placa-base-igame-x870e-senna-v14-para-procesadores-amd-ryzen/igame-x870e-senna-v14-conectividad.png)
+![alt text]({{ base.url }}/assets/news/colorful-presenta-la-placa-base-igame-x870e-senna-v14-para-procesadores-amd-ryzen/igame-x870e-senna-v14-conectividad.webp)
 
 El panel I/O trasero incluye las siguientes conexiones:
 - 1 x Salida HDMI
@@ -45,4 +45,4 @@ El motherboard ya fue publicada a la venta en China con un precio de 2.399 RMB (
 
 Esperamos verla en LATAM, porque su diseño es muy original y siempre hay nicho para estas placas. Te pueden gustar o no, pero la atención al detalle es muy buena.
 
-![alt text]({{ base.url }}/assets/news/colorful-presenta-la-placa-base-igame-x870e-senna-v14-para-procesadores-amd-ryzen/igame-x870e-senna-v14-back.png)
+![alt text]({{ base.url }}/assets/news/colorful-presenta-la-placa-base-igame-x870e-senna-v14-para-procesadores-amd-ryzen/igame-x870e-senna-v14-back.webp)
