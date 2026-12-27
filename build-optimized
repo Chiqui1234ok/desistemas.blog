@@ -1,22 +1,260 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Requiere: cwebp, find, sed, file
-# Permisos: chmod +x optimize-images
-# Uso: ./optimize-images (ejecutar desde la raíz del proyecto Jekyll)
+# Requiere: cwebp, dwebp, find, sed, file, awk, y (webpinfo o identify)
+# Permisos: chmod +x build-optimized
+# Uso: ./build-optimized (ejecutar desde la raíz del proyecto Jekyll)
 
 CONTENT_DIRS=("_posts" "_news")
 IMAGES_DIRS=("assets/posts" "assets/news")
+
+MAX_W=1920
+MAX_H=1080
+MAX_SIZE_KB=200
+MAX_BYTES=$((MAX_SIZE_KB * 1024))
+TARGET_BYTES=$((MAX_BYTES - 2048))
+MIN_WIDTH=800
 QUALITY=80
 
-for cmd in cwebp find sed file; do
+for cmd in cwebp dwebp find sed file awk; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
     echo "❌ Falta la dependencia requerida: $cmd" >&2
     exit 1
   fi
 done
 
-echo "🖼 Procesando imágenes PNG/JPG/JPEG a WebP (dejando intactos los GIF)..."
+HAS_WEBPINFO=false
+HAS_IDENTIFY=false
+command -v webpinfo >/dev/null 2>&1 && HAS_WEBPINFO=true
+command -v identify >/dev/null 2>&1 && HAS_IDENTIFY=true
+
+if [ "$HAS_WEBPINFO" = false ] && [ "$HAS_IDENTIFY" = false ]; then
+  echo "❌ Falta webpinfo o identify (instalá el paquete 'webp' o 'imagemagick')" >&2
+  exit 1
+fi
+
+format_size() {
+  awk -v b="$1" 'BEGIN {
+    if (b < 0) { sign = "-"; b = -b } else { sign = "" }
+    if (b >= 1048576) printf "%s%.2f MB", sign, b / 1048576
+    else printf "%s%.1f KB", sign, b / 1024
+  }'
+}
+
+format_delta() {
+  awk -v before="$1" -v after="$2" 'BEGIN {
+    diff = after - before
+    pct = (before > 0) ? (diff * 100 / before) : 0
+    if (diff <= 0) {
+      saved = -diff
+      if (saved >= 1048576) s = sprintf("%.2f MB", saved / 1048576)
+      else s = sprintf("%.1f KB", saved / 1024)
+      printf "%.1f%% (-%s)", pct, s
+    } else {
+      if (diff >= 1048576) s = sprintf("%.2f MB", diff / 1048576)
+      else s = sprintf("%.1f KB", diff / 1024)
+      printf "+%.1f%% (+%s)", pct, s
+    }
+  }'
+}
+
+# Devuelve "ancho alto cuadros" garantizando enteros positivos
+get_image_info() {
+  local src="$1"
+  local mime="$2"
+  local out="" w="" h="" frames=""
+
+  # 1. Para WebP, usa webpinfo nativo (evita incompatibilidades de identify)
+  if [ "$mime" = "image/webp" ] && [ "$HAS_WEBPINFO" = true ]; then
+    out=$(webpinfo "$src" 2>/dev/null | awk '
+      /Canvas size [0-9]+ x [0-9]+/ {
+        line = $0
+        sub(/.*Canvas size /, "", line)
+        split(line, a, " ")
+        cw = a[1]; ch = a[3]
+      }
+      /^[[:space:]]*Width:[[:space:]]*[0-9]+/ && w == "" { w = $2 }
+      /^[[:space:]]*Height:[[:space:]]*[0-9]+/ && h == "" { h = $2 }
+      /^[[:space:]]*Animation:[[:space:]]*1/ { anim = 1 }
+      END {
+        if (cw != "" && ch != "") { w = cw; h = ch }
+        if (w != "" && h != "") printf "%s %s %d\n", w, h, (anim ? 2 : 1)
+      }
+    ' || true)
+  fi
+
+  # 2. Para PNG/JPG/JPEG (o respaldo de WebP), lee la salida estándar de identify sin -format
+  if [ -z "$out" ] && [ "$HAS_IDENTIFY" = true ]; then
+    out=$(identify -- "$src" 2>/dev/null | awk -v prefix="$src" '
+      NR == 1 {
+        line = $0
+        if (index(line, prefix) == 1) {
+          line = substr(line, length(prefix) + 1)
+        }
+        sub(/^\[[0-9]+\]/, "", line)
+        if (match(line, /[[:space:]]+[A-Za-z0-9]+[[:space:]]+[0-9]+x[0-9]+/)) {
+          geom = substr(line, RSTART, RLENGTH)
+          sub(/^[[:space:]]+[A-Za-z0-9]+[[:space:]]+/, "", geom)
+          split(geom, wh, "x")
+          w = wh[1]; h = wh[2]
+        }
+      }
+      END {
+        if (w != "" && h != "") printf "%s %s %d\n", w, h, NR
+      }
+    ' || true)
+  fi
+
+  # 3. Último recurso: extrae dimensiones desde `file -b`
+  if [ -z "$out" ]; then
+    out=$(file -b "$src" 2>/dev/null | awk '
+      {
+        gsub(/density [0-9]+ ?x ?[0-9]+/, "")
+        gsub(/ratio [0-9]+ ?x ?[0-9]+/, "")
+        if (match($0, /[0-9]+ ?x ?[0-9]+/)) {
+          geom = substr($0, RSTART, RLENGTH)
+          gsub(/ /, "", geom)
+          split(geom, wh, "x")
+          printf "%s %s 1\n", wh[1], wh[2]
+        }
+      }
+    ' || true)
+  fi
+
+  read -r w h frames <<< "$out" || true
+  if [[ "$w" =~ ^[0-9]+$ && "$h" =~ ^[0-9]+$ && "$frames" =~ ^[0-9]+$ ]] && (( w > 0 && h > 0 )); then
+    printf '%s %s %s\n' "$w" "$h" "$frames"
+    return 0
+  fi
+  return 1
+}
+
+find_backup_original() {
+  local dir="$1" base="$2" ext
+  for ext in png PNG jpg JPG jpeg JPEG; do
+    if [ -f "$dir/png/$base.$ext" ]; then
+      printf '%s\n' "$dir/png/$base.$ext"
+      return 0
+    fi
+  done
+  return 1
+}
+
+LAST_AFTER_BYTES=0
+
+optimize_to_webp() {
+  local src="$1" dest="$2" before_bytes="$3" prev_dims="$4"
+  local tmp_webp="${dest}.tmp.webp"
+  local tmp_png=""
+  local encode_src="$src"
+  local dims w h frames cur_w cur_h size convert_ok mime
+  local resize_args=() final_resize=()
+
+  mime=$(file -b --mime-type "$src")
+  if [ "$mime" = "image/gif" ]; then
+    echo "⏭️  Omitiendo GIF animado: $src"
+    return 2
+  fi
+
+  if ! dims=$(get_image_info "$src" "$mime"); then
+    echo "❌ No se pudieron leer dimensiones válidas de $src (omitida)" >&2
+    return 1
+  fi
+  read -r w h frames <<< "$dims"
+
+  if (( frames > 1 )); then
+    echo "⏭️  Omitiendo imagen animada: $src"
+    return 2
+  fi
+
+  if [ "$mime" = "image/webp" ]; then
+    tmp_png="${dest}.tmp.png"
+    if ! dwebp -quiet "$src" -o "$tmp_png"; then
+      echo "❌ No se pudo decodificar WebP: $src" >&2
+      rm -f "$tmp_png"
+      return 1
+    fi
+    encode_src="$tmp_png"
+  fi
+
+  # 1. Encaje proporcional dentro de MAX_W x MAX_H (sin agrandar imágenes chicas)
+  cur_w=$w
+  cur_h=$h
+  if (( w > MAX_W || h > MAX_H )); then
+    if (( w * MAX_H >= h * MAX_W )); then
+      cur_w=$MAX_W
+      cur_h=$(( h * MAX_W / w ))
+      resize_args=(-resize "$MAX_W" 0)
+    else
+      cur_h=$MAX_H
+      cur_w=$(( w * MAX_H / h ))
+      resize_args=(-resize 0 "$MAX_H")
+    fi
+  fi
+
+  echo "➡️  $dest"
+  if ! cwebp -quiet -q "$QUALITY" ${resize_args[@]+"${resize_args[@]}"} "$encode_src" -o "$tmp_webp"; then
+    echo "   ❌ Error al convertir $src" >&2
+    rm -f "$tmp_webp" "$tmp_png"
+    return 1
+  fi
+
+  size=$(wc -c < "$tmp_webp")
+  convert_ok=true
+
+  # 2. Reduce ancho de a 15% manteniendo aspecto hasta bajar de MAX_SIZE_KB o tocar MIN_WIDTH
+  while (( size > MAX_BYTES && cur_w > MIN_WIDTH )); do
+    cur_w=$(( cur_w * 85 / 100 ))
+    if (( cur_w < MIN_WIDTH )); then
+      cur_w=$MIN_WIDTH
+    fi
+    cur_h=$(( h * cur_w / w ))
+    echo "   ↳ $(format_size "$size") > ${MAX_SIZE_KB} KB, reduciendo a ${cur_w}x${cur_h}..."
+    if ! cwebp -quiet -q "$QUALITY" -resize "$cur_w" 0 "$encode_src" -o "$tmp_webp"; then
+      convert_ok=false
+      break
+    fi
+    size=$(wc -c < "$tmp_webp")
+  done
+
+  # 3. Último recurso: ajusta compresión para respetar el tope de peso
+  if [ "$convert_ok" = true ] && (( size > MAX_BYTES )); then
+    echo "   ↳ Ajustando compresión para bajar de ${MAX_SIZE_KB} KB..."
+    if (( cur_w < w )); then
+      final_resize=(-resize "$cur_w" 0)
+    fi
+    if ! cwebp -quiet -size "$TARGET_BYTES" -pass 6 ${final_resize[@]+"${final_resize[@]}"} "$encode_src" -o "$tmp_webp"; then
+      convert_ok=false
+    else
+      size=$(wc -c < "$tmp_webp")
+    fi
+  fi
+
+  rm -f "$tmp_png"
+
+  if [ "$convert_ok" = false ]; then
+    echo "   ❌ Error al optimizar $src (se conserva el original)" >&2
+    rm -f "$tmp_webp"
+    return 1
+  fi
+
+  mv "$tmp_webp" "$dest"
+  LAST_AFTER_BYTES=$size
+  echo "   ✓ Antes: ${prev_dims} ($(format_size "$before_bytes")) → Después: ${cur_w}x${cur_h} ($(format_size "$size")) | $(format_delta "$before_bytes" "$size")"
+  return 0
+}
+
+converted_new=0
+reoptimized_webp=0
+skipped_ok=0
+skipped_anim=0
+updated_refs=0
+errors=0
+total_before_bytes=0
+total_after_bytes=0
+declare -A JUST_PROCESSED=()
+
+echo "🖼 Paso 1: Convirtiendo PNG/JPG/JPEG nuevos a WebP..."
 for img_root in "${IMAGES_DIRS[@]}"; do
   if [ ! -d "$img_root" ]; then
     echo "⚠️  Carpeta no encontrada, omitiendo: $img_root"
@@ -24,12 +262,6 @@ for img_root in "${IMAGES_DIRS[@]}"; do
   fi
 
   while IFS= read -r -d '' img; do
-    mime=$(file -b --mime-type "$img")
-    if [ "$mime" = "image/gif" ]; then
-      echo "⏭️  Omitiendo GIF animado: $img"
-      continue
-    fi
-
     dir=$(dirname "$img")
     filename=$(basename "$img")
     base="${filename%.*}"
@@ -39,15 +271,27 @@ for img_root in "${IMAGES_DIRS[@]}"; do
     mkdir -p "$subdir"
 
     if [ ! -f "$webp" ]; then
-      if [ "$mime" = "image/webp" ]; then
-        echo "ℹ️  Ya es WebP (copiando): $img → $webp"
-        cp "$img" "$webp"
+      img_bytes=$(wc -c < "$img")
+      img_mime=$(file -b --mime-type "$img")
+      prev_dims="?"
+      if d=$(get_image_info "$img" "$img_mime"); then
+        read -r pw ph _ <<< "$d"
+        prev_dims="${pw}x${ph}"
+      fi
+
+      rc=0
+      optimize_to_webp "$img" "$webp" "$img_bytes" "$prev_dims" || rc=$?
+      if (( rc == 0 )); then
+        converted_new=$((converted_new + 1))
+        total_before_bytes=$((total_before_bytes + img_bytes))
+        total_after_bytes=$((total_after_bytes + LAST_AFTER_BYTES))
+        JUST_PROCESSED["$webp"]=1
+      elif (( rc == 2 )); then
+        skipped_anim=$((skipped_anim + 1))
+        continue
       else
-        echo "➡️  Convirtiendo: $img → $webp"
-        if ! cwebp -quiet -q "$QUALITY" "$img" -o "$webp"; then
-          echo "❌ Error al convertir $img (se conserva el original)" >&2
-          continue
-        fi
+        errors=$((errors + 1))
+        continue
       fi
     fi
 
@@ -55,7 +299,58 @@ for img_root in "${IMAGES_DIRS[@]}"; do
   done < <(find "$img_root" -type d -name "png" -prune -o -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) -print0)
 done
 
-echo "🔍 Actualizando referencias .png/.jpg/.jpeg → .webp en colecciones..."
+echo "🗜 Paso 2: Reoptimizando WebP existentes > ${MAX_SIZE_KB} KB o > ${MAX_W}x${MAX_H}..."
+for img_root in "${IMAGES_DIRS[@]}"; do
+  [ -d "$img_root" ] || continue
+
+  while IFS= read -r -d '' webp; do
+    [[ -n "${JUST_PROCESSED[$webp]:-}" ]] && continue
+
+    size=$(wc -c < "$webp")
+    mime=$(file -b --mime-type "$webp")
+    if ! dims=$(get_image_info "$webp" "$mime"); then
+      echo "⚠️  No se pudieron leer dimensiones de $webp, omitiendo" >&2
+      errors=$((errors + 1))
+      continue
+    fi
+    read -r w h frames <<< "$dims"
+
+    if (( frames > 1 )); then
+      skipped_anim=$((skipped_anim + 1))
+      continue
+    fi
+    if (( size <= MAX_BYTES && w <= MAX_W && h <= MAX_H )); then
+      skipped_ok=$((skipped_ok + 1))
+      continue
+    fi
+
+    dir=$(dirname "$webp")
+    filename=$(basename "$webp")
+    base="${filename%.*}"
+
+    src="$webp"
+    note=""
+    if backup=$(find_backup_original "$dir" "$base"); then
+      src="$backup"
+      note=" [desde respaldo png/]"
+    fi
+
+    echo "♻️  Excedido (${w}x${h}, $(format_size "$size"))${note}:"
+    rc=0
+    optimize_to_webp "$src" "$webp" "$size" "${w}x${h}" || rc=$?
+    if (( rc == 0 )); then
+      reoptimized_webp=$((reoptimized_webp + 1))
+      total_before_bytes=$((total_before_bytes + size))
+      total_after_bytes=$((total_after_bytes + LAST_AFTER_BYTES))
+    elif (( rc == 2 )); then
+      skipped_anim=$((skipped_anim + 1))
+    else
+      errors=$((errors + 1))
+    fi
+  done < <(find "$img_root" -type d -name "png" -prune -o -type f -iname "*.webp" -print0)
+done
+
+echo "🔍 Paso 3: Actualizando referencias .png/.jpg/.jpeg → .webp en colecciones..."
 for content_dir in "${CONTENT_DIRS[@]}"; do
   if [ ! -d "$content_dir" ]; then
     echo "⚠️  Colección no encontrada, omitiendo: $content_dir"
@@ -69,16 +364,35 @@ for content_dir in "${CONTENT_DIRS[@]}"; do
 
       if [ -f "$webp_path" ]; then
         echo "📝 Actualizando en $post: $ref → $webp_path"
-        escaped_ref=$(printf '%s\n' "$ref" | sed 's#[]\$*.^[|]#\\&#g')
+        escaped_ref=$(printf '%s\n' "$ref" | sed 's#[][\\/.*^$|]#\\&#g')
         escaped_webp=$(printf '%s\n' "$webp_path" | sed 's#[\&|]#\\&#g')
         sed -i "s|$escaped_ref|$escaped_webp|g" "$post"
+        updated_refs=$((updated_refs + 1))
       elif [ -f "$ref" ]; then
-        echo "⚠️  No actualizado en $post: existe $ref pero no $webp_path (¿es un GIF o falló cwebp?)"
+        echo "⚠️  No actualizado en $post: existe $ref pero no $webp_path (¿GIF o error de cwebp?)"
       else
-        echo "⚠️  No actualizado en $post: no existe $webp_path ni $ref en disco (revisar ruta o mayúsculas)"
+        echo "⚠️  No actualizado en $post: no existe $webp_path ni $ref en disco (revisar ruta)"
       fi
     done < <(grep -oiE 'assets/(posts|news)/[^"'\'' )>]+\.(png|jpe?g)' "$post" | sort -u || true)
   done < <(find "$content_dir" -type f \( -iname "*.md" -o -iname "*.markdown" \) -print0)
 done
 
-echo "✅ ¡Optimización completada!"
+total_processed=$((converted_new + reoptimized_webp))
+
+echo ""
+echo "══════════════════════════════════════════════════"
+echo "📊 RESUMEN DE OPTIMIZACIÓN"
+echo "══════════════════════════════════════════════════"
+echo "  Imágenes nuevas convertidas  : $converted_new"
+echo "  WebP existentes reoptimizadas: $reoptimized_webp"
+echo "  Omitidas (ya dentro de tope) : $skipped_ok"
+echo "  Omitidas (GIF / animadas)    : $skipped_anim"
+echo "  Referencias .md actualizadas : $updated_refs"
+echo "  Errores                      : $errors"
+if (( total_processed > 0 )); then
+  echo "──────────────────────────────────────────────────"
+  echo "  Peso total pre-conversión    : $(format_size "$total_before_bytes")"
+  echo "  Peso total post-conversión   : $(format_size "$total_after_bytes")"
+  echo "  Diferencia neta              : $(format_delta "$total_before_bytes" "$total_after_bytes")"
+fi
+echo "══════════════════════════════════════════════════"
