@@ -1,9 +1,10 @@
 ---
 layout: post
-title:  "Bifurcación de PCI-E en ASRock Fatal1ty X99X Killer Fatality"
+title:  "Guía de bifurcación de PCI-E en ASRock Fatal1ty X99X Killer Fatality"
 date:   2026-12-26 23:42:00 -0300
 categories: [hardware]
 tags: pcie, bifurcation, bifurcacion, x99, asrock, x99x killer, nvme, setup_var.efi, uefi shell, hwinfo64, homelab
+image: "/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/placa-bifurcadora-y-placa-nvme.webp"
 ---
 
 ## Preámbulo
