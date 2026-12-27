@@ -12,7 +12,7 @@ image: "/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatal
 
 Este artículo es un tutorial con tintes de story-telling. Se va a enseñar cómo activar la bifurcación PCI-E de la forma más general posible, para que el lector aprenda algunos fundamentos y pueda adaptar este trabajo específicamente a su placa base. **Absolutamente todos los motherboards con chipset X99 incluyen el módulo privativo de Intel (IntelRCSetup) que admite bifurcación, a pesar de que la interfaz de la BIOS UEFI no lo muestre**. En esta guía se enseña cómo habilitar la bifurcación del PCI-Express, cómo se puede saber el ID del conector en el que se debe trabajar y como alterar la variable del firmware que lo hace posible **sin necesidad de modificar la BIOS**. 
 
-![Fusión Dragon Ball]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/dbz-fusion.gif)
+<video autoplay loop muted playsinline aria-label="Fusión Dragon Ball"><source src="{{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/dbz-fusion.webm" type="video/webm"></video>
 
 > Cada vez que le decía a un amigo "pude bifurcar! ahora tengo los dos NVME en un mismo slot, por fin!" no paraba de pensar en las fusiones de Dragon Ball 😂
 

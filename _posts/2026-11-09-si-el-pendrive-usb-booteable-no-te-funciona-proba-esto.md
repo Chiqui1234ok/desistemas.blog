@@ -75,7 +75,7 @@ Se adjunta captura:
 
 9) Una vez dentro de Ventoy, se selecciona la ISO del instalador... ¡y voilá! 💃
 
-![Instalador de Windows iniciando (gif)]({{ base.url }}/assets/posts/si-el-pendrive-usb-booteable-no-te-funciona-proba-esto/instalador-de-windows.gif)
+<video autoplay loop muted playsinline aria-label="Instalador de Windows iniciando (gif)"><source src="{{ base.url }}/assets/posts/si-el-pendrive-usb-booteable-no-te-funciona-proba-esto/instalador-de-windows.webm" type="video/webm"></video>
 
 # Conclusión
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Requiere: cwebp, dwebp, find, sed, file, awk, y (webpinfo o identify)
+# Requiere: cwebp, dwebp, ffmpeg, find, sed, file, awk, y (webpinfo o identify)
 # Permisos: chmod +x build-optimized
 # Uso: ./build-optimized (ejecutar desde la raíz del proyecto Jekyll)
 
@@ -15,8 +15,9 @@ MAX_BYTES=$((MAX_SIZE_KB * 1024))
 TARGET_BYTES=$((MAX_BYTES - 2048))
 MIN_WIDTH=800
 QUALITY=80
+WEBM_CRF=32
 
-for cmd in cwebp dwebp find sed file awk; do
+for cmd in cwebp dwebp ffmpeg find sed file awk; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
     echo "❌ Falta la dependencia requerida: $cmd" >&2
     exit 1
@@ -244,11 +245,47 @@ optimize_to_webp() {
   return 0
 }
 
+convert_gif_to_webm() {
+  local src="$1" dest="$2" before_bytes="$3"
+  local tmp_webm="${dest}.tmp.webm"
+  local size
+
+  echo "🎞️  $dest"
+  # Ajusta al tope MAX_W x MAX_H sin agrandar y garantiza dimensiones pares para yuv420p
+  if ! ffmpeg -nostdin -y -hide_banner -loglevel error \
+    -i "$src" \
+    -c:v libvpx-vp9 \
+    -b:v 0 -crf "$WEBM_CRF" \
+    -vf "scale='min(iw,${MAX_W})':'min(ih,${MAX_H})':force_original_aspect_ratio=decrease,scale=trunc(iw/2)*2:trunc(ih/2)*2" \
+    -pix_fmt yuv420p \
+    -row-mt 1 -deadline good -cpu-used 2 \
+    -an \
+    "$tmp_webm"; then
+    echo "   ❌ Error al convertir GIF a WebM: $src" >&2
+    rm -f "$tmp_webm"
+    return 1
+  fi
+
+  size=$(wc -c < "$tmp_webm")
+  if (( size == 0 )); then
+    echo "   ❌ WebM generado vacío: $src" >&2
+    rm -f "$tmp_webm"
+    return 1
+  fi
+
+  mv "$tmp_webm" "$dest"
+  LAST_AFTER_BYTES=$size
+  echo "   ✓ Antes: $(format_size "$before_bytes") → Después: $(format_size "$size") | $(format_delta "$before_bytes" "$size")"
+  return 0
+}
+
 converted_new=0
 reoptimized_webp=0
+converted_gifs=0
 skipped_ok=0
 skipped_anim=0
 updated_refs=0
+updated_gif_refs=0
 errors=0
 total_before_bytes=0
 total_after_bytes=0
@@ -296,7 +333,7 @@ for img_root in "${IMAGES_DIRS[@]}"; do
     fi
 
     mv "$img" "$subdir/"
-  done < <(find "$img_root" -type d -name "png" -prune -o -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) -print0)
+  done < <(find "$img_root" -type d \( -name "png" -o -name "gif" \) -prune -o -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) -print0)
 done
 
 echo "🗜 Paso 2: Reoptimizando WebP existentes > ${MAX_SIZE_KB} KB o > ${MAX_W}x${MAX_H}..."
@@ -347,10 +384,39 @@ for img_root in "${IMAGES_DIRS[@]}"; do
     else
       errors=$((errors + 1))
     fi
-  done < <(find "$img_root" -type d -name "png" -prune -o -type f -iname "*.webp" -print0)
+  done < <(find "$img_root" -type d \( -name "png" -o -name "gif" \) -prune -o -type f -iname "*.webp" -print0)
 done
 
-echo "🔍 Paso 3: Actualizando referencias .png/.jpg/.jpeg → .webp en colecciones..."
+echo "🎬 Paso 3: Convirtiendo GIF nuevos a WebM..."
+for img_root in "${IMAGES_DIRS[@]}"; do
+  [ -d "$img_root" ] || continue
+
+  while IFS= read -r -d '' gif; do
+    dir=$(dirname "$gif")
+    filename=$(basename "$gif")
+    base="${filename%.*}"
+    subdir="$dir/gif"
+    webm="$dir/$base.webm"
+
+    mkdir -p "$subdir"
+
+    if [ ! -f "$webm" ]; then
+      gif_bytes=$(wc -c < "$gif")
+      if convert_gif_to_webm "$gif" "$webm" "$gif_bytes"; then
+        converted_gifs=$((converted_gifs + 1))
+        total_before_bytes=$((total_before_bytes + gif_bytes))
+        total_after_bytes=$((total_after_bytes + LAST_AFTER_BYTES))
+      else
+        errors=$((errors + 1))
+        continue
+      fi
+    fi
+
+    mv "$gif" "$subdir/"
+  done < <(find "$img_root" -type d \( -name "png" -o -name "gif" \) -prune -o -type f -iname "*.gif" -print0)
+done
+
+echo "🔍 Paso 4: Actualizando referencias en colecciones..."
 for content_dir in "${CONTENT_DIRS[@]}"; do
   if [ ! -d "$content_dir" ]; then
     echo "⚠️  Colección no encontrada, omitiendo: $content_dir"
@@ -358,6 +424,7 @@ for content_dir in "${CONTENT_DIRS[@]}"; do
   fi
 
   while IFS= read -r -d '' post; do
+    # 4a. Referencias .png/.jpg/.jpeg → .webp
     while IFS= read -r ref; do
       [ -n "$ref" ] || continue
       webp_path="${ref%.*}.webp"
@@ -374,10 +441,34 @@ for content_dir in "${CONTENT_DIRS[@]}"; do
         echo "⚠️  No actualizado en $post: no existe $webp_path ni $ref en disco (revisar ruta)"
       fi
     done < <(grep -oiE 'assets/(posts|news)/[^"'\'' )>]+\.(png|jpe?g)' "$post" | sort -u || true)
+
+    # 4b. Referencias Markdown ![alt](...gif) → <video> con .webm
+    while IFS= read -r ref; do
+      [ -n "$ref" ] || continue
+      webm_path="${ref%.*}.webm"
+
+      if [ -f "$webm_path" ]; then
+        escaped_ref=$(printf '%s\n' "$ref" | sed 's/[][\\.*^$|()+?{}]/\\&/g')
+        escaped_webm=$(printf '%s\n' "$webm_path" | sed 's/[\\&|]/\\&/g')
+
+        if grep -qE "!\[[^]]*\]\([^)]*${escaped_ref}([[:space:]]+\"[^\"]*\")?\)" "$post"; then
+          echo "🎬 Actualizando GIF → <video> en $post: $ref → $webm_path"
+          sed -i -E \
+            -e "s|!\[([^]]+)\]\(([^)]*)${escaped_ref}([[:space:]]+\"[^\"]*\")?\)|<video autoplay loop muted playsinline aria-label=\"\1\"><source src=\"\2${escaped_webm}\" type=\"video/webm\"></video>|g" \
+            -e "s|!\[\]\(([^)]*)${escaped_ref}([[:space:]]+\"[^\"]*\")?\)|<video autoplay loop muted playsinline><source src=\"\1${escaped_webm}\" type=\"video/webm\"></video>|g" \
+            "$post"
+          updated_gif_refs=$((updated_gif_refs + 1))
+        fi
+      elif [ -f "$ref" ]; then
+        echo "⚠️  No actualizado en $post: existe $ref pero no $webm_path (¿error de ffmpeg?)"
+      else
+        echo "⚠️  No actualizado en $post: no existe $webm_path ni $ref en disco (revisar ruta)"
+      fi
+    done < <(grep -oiE 'assets/(posts|news)/[^"'\'' )>]+\.gif' "$post" | sort -u || true)
   done < <(find "$content_dir" -type f \( -iname "*.md" -o -iname "*.markdown" \) -print0)
 done
 
-total_processed=$((converted_new + reoptimized_webp))
+total_processed=$((converted_new + reoptimized_webp + converted_gifs))
 
 echo ""
 echo "══════════════════════════════════════════════════"
@@ -385,9 +476,11 @@ echo "📊 RESUMEN DE OPTIMIZACIÓN"
 echo "══════════════════════════════════════════════════"
 echo "  Imágenes nuevas convertidas  : $converted_new"
 echo "  WebP existentes reoptimizadas: $reoptimized_webp"
+echo "  GIF convertidos a WebM       : $converted_gifs"
 echo "  Omitidas (ya dentro de tope) : $skipped_ok"
-echo "  Omitidas (GIF / animadas)    : $skipped_anim"
-echo "  Referencias .md actualizadas : $updated_refs"
+echo "  Omitidas (animadas WebP/otr.): $skipped_anim"
+echo "  Referencias .md → WebP       : $updated_refs"
+echo "  Referencias .md → <video>    : $updated_gif_refs"
 echo "  Errores                      : $errors"
 if (( total_processed > 0 )); then
   echo "──────────────────────────────────────────────────"
