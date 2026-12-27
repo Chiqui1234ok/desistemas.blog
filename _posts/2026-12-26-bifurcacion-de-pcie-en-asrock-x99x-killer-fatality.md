@@ -1,6 +1,7 @@
 ---
 layout: post
 title:  "Guía de bifurcación de PCI-E en ASRock Fatal1ty X99X Killer Fatality"
+description: "Tomando al X99 de ASRock, se puede aprender a bifurcar cualquier motherboard X99. Aunque es una función oculta en la UEFI, si es soportada por los procesadores Intel."
 date:   2026-12-26 23:42:00 -0300
 categories: [hardware]
 tags: pcie, bifurcation, bifurcacion, x99, asrock, x99x killer, nvme, setup_var.efi, uefi shell, hwinfo64, homelab
