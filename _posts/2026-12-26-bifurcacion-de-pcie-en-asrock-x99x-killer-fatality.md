@@ -1,7 +1,7 @@
 ---
 layout: post
 title:  "Bifurcación de PCI-E en ASRock Fatal1ty X99X Killer Fatality"
-date:   2026-12-19 11:02:00 -0300
+date:   2026-12-26 23:42:00 -0300
 categories: [hardware]
 tags: pcie, bifurcation, bifurcacion, x99, asrock, x99x killer, nvme, setup_var.efi, uefi shell, hwinfo64, homelab
 ---
@@ -18,7 +18,8 @@ Este artículo es un tutorial con tintes de story-telling. Se va a enseñar cóm
 
 - Intel Xeon 2699 V4 (Broadwell-EP) (40 líneas PCI-E 👉 Muy importante)
 - ASRock X99X Killer Fatality (BIOS **P3.40**)
-   - Sistema dual BIOS, conformado por 2 x Winbond 25Q128FVIQ.
+   - Sistema dual BIOS, conformado por 2 x Winbond 25Q128FVAIQ.
+- Adaptador 4 x M.2 NVME 4M2-X16 REV:1.5 / JEYI iHyper-Pro
 - [Windows 11 PE Sergei Strelec](https://sergeistrelec.name/winpe-10-8-sergei-strelec-english/288-winpe-11-10-sergei-strelec-x64-20260908-english-version.html) (SO que bootea desde un pendrive)
 
 El tercer slot largo (**PCIE5**, x8 pero en formato x16) bifurcó sin problemas a **x4x4**, mientras que el segundo slot **x16** (**PCIE3**) mostró un bloqueo de *firmware* que impide dividirlo de forma útil a **x4x4x4x4**.
@@ -29,7 +30,7 @@ Para mayor entendimiento, en esta foto se ven los tres slots PCI-Express en form
 
 ## Interfaz gráfica de la BIOS UEFI
 
-Para el caso de este motherboard ASRock, se intentó modificar el firmware para que aparezcan opciones de bifurcación con el programa **AMIBCP**, pero en la práctica esto **rompió funcionalidades de la placa base y no surtió efecto alguno en la interfaz**. Esto es porque el diseño de ASRock está "por encima". Debido a este resultado insatisfactorio, **se desaconseja el uso de AMIBCP para este motherboard** (y sus análogos).
+Para el caso de este motherboard ASRock, se intentó modificar el firmware para que aparezcan opciones de bifurcación con el programa **AMIBCP**, pero en la práctica esto **no surtió efecto alguno en la interfaz**. Esto es porque el diseño de ASRock está "por encima".
 
 > Como la interfaz de ASRock es la que define qué opciones se muestran, cambiar la visibilidad de "Default" a "USER" en las opciones de bifurcación que muestra el software **AMIBCP** no surte ningún efecto en la BIOS UEFI. Las opciones seguirán ocultas.
 
@@ -73,11 +74,12 @@ Si bien en este tutorial no se va a usar para nada este programador (sólo neces
 
 ## La placa bifurcadora 4M2-X16 (4 x M.2 NVME)
 
-Las pruebas se realizaron con una GPU AMD en el primer slot (**PCIE1**) y un adaptador pasivo cuádruple **4M2-X16 REV:1.5** (clon OEM de la **JEYI iHyper-Pro**).
+En este tutorial se utiliza un adaptador pasivo cuádruple **4M2-X16 REV:1.5** (clon OEM de la **JEYI iHyper-Pro**).
 
 ![Adaptador bifurcador y placa x4 a nvme]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/placa-bifurcadora-y-placa-nvme.jpeg)
 
-Esta tarjeta tiene un punto a favor y una limitación importante en plataformas X99:
+### Considero que es interesante, dentro de las placas baratas
+
 - **Alimentación estable:** toma energía de los rieles de **12 V** y **3,3 V** y la trata con reguladores dedicados en el PCB.
 - **Sin *clock buffer*:** al ser 100% pasiva, reparte la única señal de reloj (**REFCLK**) del slot entre los zócalos M.2. En placas X99 de gama baja, ésto puede generar inestabilidad cuándo se utiliza PCI-E Gen 3, o directamente impedir que se entrene el enlace durante el POST, evitando que inicie la placa base.
 
@@ -144,7 +146,7 @@ Es un buen momento para colocar una pila CR2032 nueva al motherboard 😁 Así, 
 
 ### 2. Ajustes previos en la UEFI de la motherboard
 
-Antes de probar los NVME, entrá a la UEFI y aplicá estos cambios:
+Antes de probar los NVME, hay que entrar a la UEFI y aplicar estos cambios:
 
 - En **Advanced 👉 Chipset Configuration**, se debe configurar **Above 4G Decoding** en **Enabled**. Esto es para que la placa base pueda enumerar los dispositivos en el zócalo bifurcado sin ningún inconveniente.
 - Dentro del mismo menú debe setearse **PCIE5 Link Speed** en **Gen3**.
@@ -163,7 +165,7 @@ Como las BIOS comerciales de ASRock X99 no exponen los menús de bifurcación en
 
 ![Búsqueda de "IOU0" en cadenas de texto. UefiTool]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/uefitool-busqueda.png)
 
-3. Se debe hacer doble clic sobre el resultado dentro de la sección **PE32 image section** del módulo **Setup**. Allí, se hace un clic derecho sobre ese nodo y clic en **Extract body...**, para guardarlo con el nombre tal cuál exportó UEFITool.
+3. Se deben seguir estos pasos tal cuál en la imágen. Luego del paso dos que se muestra en la imágen de debajo, toca pulsar clic derecho del mouse sobre ese nodo (32 Image Section) y elegir **Extract body...**, para luego guardarlo con el nombre por default.
 
 ![Selección de clave para extraer sus datos]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/uefitool-extract-body.png)
 
@@ -195,7 +197,7 @@ Al inspeccionar el volcado IFR de la **X99X Killer P3.40**, se comprueban tres d
 #### Primer puerto PCI-E x16 (PCIE1)
 
 - VarOffset: 0x535
-- Valores posibles según IOU2: x4x4x4x4, x4x4x8, x8x4x4, x8x8, x16
+- Valores posibles según IOU1: x4x4x4x4, x4x4x8, x8x4x4, x8x8, x16
 - Valores estables y probados: x16 (no se probó otro)
 
 Este es el puerto dónde está la placa de video, y no voy a realizar bifurcación en este slot.
@@ -217,7 +219,7 @@ Este es el puerto dónde está la placa de video, y no voy a realizar bifurcaci�
 #### Segundo puerto PCI-E x16 (PCIE3)
 
 - VarOffset: 0x531
-- Valores posibles según IOU2: x4x4x4x4, x4x4x8, x8x4x4, x8x8, x16
+- Valores posibles según IOU0: x4x4x4x4, x4x4x8, x8x4x4, x8x8, x16
 - Valores estables y probados: x16 (no soporta bifurcación)
 
 Este slot tuvo problemas para bifurcar en x4x4x4x4, incluso probando x8x4x4 y x8x8. Este problema ya está documentado en el foro [Win-Raid](https://winraid.level1techs.com/t/bifurcate-asrock-x99-extreme6-3-1/36465) con la hermana del X99X Killer: X99 Extreme 6 (comparten PCB y componentes, es prácticamente el mismo motherboard en otro color).
@@ -255,11 +257,13 @@ IFR Extractor informa que soporta el modo x4x4, además del x8 nativo. Es el slo
 0x1B6CB: 			End  { 29 02 }
 ```
 
+Esto revela que el valor 0 equivale a x4x4. En hexadecimal, el valor numérico "0" es el equivalente a configurar el *VarStore* 0x539 en 0x00, y esto [es exactamente lo que se hará](#4-comandos-en-el-uefi-shell-para-bifurcar-pcie5).
+
 > Los *offsets* de NVRAM detallados en este artículo (**0x531** (2do PCI-E x16) y **0x539** (último slot PCI-E x16, en modo x8) del valor **IntelRCSetup**) corresponden específicamente a la **ASRock Fatal1ty X99X Killer** con BIOS **P3.40**. Si usás otra motherboard o una versión distinta de BIOS, nunca escribas estos valores sin extraer primero tu propia tabla con ***UEFITool*** e ***IFRExtractor***, tal cuál se mostró arriba.
 
-### 4. Comandos en el *UEFI Shell* para bifurcar *PCIE5*
+### 4. Comandos en el UEFI Shell para bifurcar PCIE5
 
-Se debe encender el equipo con el pendrive instalado. Apenas muestra el logo de ASRock, se presiona repetidamente **F11** para entrar al menú de selección de booteo, y se elije la entrada **UEFI:** correspondiente al pendrive que se configuró en [el punto #1](#1-descarga-y-armado-del-pendrive-booteable).
+Se debe encender el equipo con el pendrive conectado. Apenas muestra el logo de ASRock, se presiona repetidamente **F11** para entrar al menú de selección de booteo, y se elije la entrada **UEFI:** correspondiente al pendrive que se configuró en [el punto #1](#1-descarga-y-armado-del-pendrive-booteable).
 
 ![Selección de almacenamiento a bootear]({{ base.url }}/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/seleccion-de-pendrive-uefi-armado.png)
 
@@ -267,7 +271,7 @@ Se debe encender el equipo con el pendrive instalado. Apenas muestra el logo de 
 
 Una vez dentro del ***UEFI Shell***, se debe ubicar la terminal en la unidad **fs0:** (si no funciona, probá con **fs1:** o **fs2:**), simplemente tipeando `fs0:`.
 
-Se debe ejecutar lo siguiente para modificar el offset que se encarga de comandar la configuración de bifurcación del **PCIE5** (en el caso de este motherboard y tutorial):
+Se debe ejecutar lo siguiente para modificar el offset del **PCIE5** (en el caso de este motherboard y tutorial):
 
 ```text
 fs0:
@@ -289,7 +293,7 @@ La explicación técnica es que en estas X99, **IOU2** (PCIE5) ya estaba contemp
 
 ## ¡Éxito! PCIE5 funcionando en x4x4
 
-Dejando **0x531** (PCIE3) en *0xFF* (Auto, que ya es por default así) y **0x539** (PCIE5) en *0x00* (x4x4), la bifurcación en **PCIE5** trabaja de forma estable: HWiNFO64 muestra dos puertos independientes (PCI Express x4 Bus #1 y Bus #2), permitiendo montar hasta 2 NVMe en **PCIE5** con la bifurcadora **4M2-X16** y sumar un **3.º NVMe en PCIE3** con un adaptador simple x4-a-M.2.
+Dejando el *VarStore* **0x531** (PCIE3) en *0xFF* (Auto, que ya es por default así) y **0x539** (PCIE5) en *0x00* (x4x4), la bifurcación en **PCIE5** trabaja de forma estable: HWiNFO64 muestra dos puertos independientes (PCI Express x4 Bus #1 y Bus #2), permitiendo montar hasta 2 NVMe en **PCIE5** con la bifurcadora **4M2-X16** y sumar un **3.º NVMe en PCIE3** con un adaptador simple x4-a-M.2.
 
 <video src="{{ '/assets/posts/2026-12-19-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/victoria-con-los-dos-nvme-en-pcie5-bifurcado.mp4' | relative_url }}" width="100%" controls></video>
 
