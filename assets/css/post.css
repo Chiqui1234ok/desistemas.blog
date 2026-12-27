@@ -15,7 +15,8 @@ main article h1, main article h2, main article h3, main article h4, main article
 main article img {
     max-width: 70%;
     border-radius: var(--gap-xl);
-    margin: var(--gap) 0;
+    margin: var(--gap) auto;
+    display: block;
 }
 main article ul, main article ol {
     padding: 0 0 0 var(--gap-xxxl);
