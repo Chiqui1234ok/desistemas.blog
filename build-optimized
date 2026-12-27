@@ -1,51 +1,84 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# Requiere: cwebp, find, sed
-# Requiere: chmod +x serve-optimized
-# Uso: ./serve-optimized
+# Requiere: cwebp, find, sed, file
+# Permisos: chmod +x optimize-images
+# Uso: ./optimize-images (ejecutar desde la raíz del proyecto Jekyll)
 
-POSTS_DIR="_posts"
-IMAGES_DIR="assets/posts"
+CONTENT_DIRS=("_posts" "_news")
+IMAGES_DIRS=("assets/posts" "assets/news")
+QUALITY=80
 
-echo "🔍 Convirtiendo links en posts de .png a .webp..."
-for post in $POSTS_DIR/*.md; do
-  # Reemplaza .png por .webp en los posts (solo en links/imágenes)
-  sed -i 's/\.png/.webp/g' "$post"
+for cmd in cwebp find sed file; do
+  if ! command -v "$cmd" >/dev/null 2>&1; then
+    echo "❌ Falta la dependencia requerida: $cmd" >&2
+    exit 1
+  fi
 done
 
-echo "🖼 Procesando imágenes en $IMAGES_DIR..."
-find "$IMAGES_DIR" -type d ! -path "*/png" | while read -r dir; do
-  for img in "$dir"/*.png; do
-    [ -e "$img" ] || continue
+echo "🖼 Procesando imágenes PNG/JPG/JPEG a WebP (dejando intactos los GIF)..."
+for img_root in "${IMAGES_DIRS[@]}"; do
+  if [ ! -d "$img_root" ]; then
+    echo "⚠️  Carpeta no encontrada, omitiendo: $img_root"
+    continue
+  fi
 
-    base=$(basename "$img" .png)
+  while IFS= read -r -d '' img; do
+    mime=$(file -b --mime-type "$img")
+    if [ "$mime" = "image/gif" ]; then
+      echo "⏭️  Omitiendo GIF animado: $img"
+      continue
+    fi
+
+    dir=$(dirname "$img")
+    filename=$(basename "$img")
+    base="${filename%.*}"
     subdir="$dir/png"
+    webp="$dir/$base.webp"
 
     mkdir -p "$subdir"
 
-    # Convierte a webp solo si no existe
-    if [ ! -f "$dir/$base.webp" ]; then
-      echo "➡️  Convirtiendo: $img → $dir/$base.webp"
-      cwebp -q 80 "$img" -o "$dir/$base.webp"
+    if [ ! -f "$webp" ]; then
+      if [ "$mime" = "image/webp" ]; then
+        echo "ℹ️  Ya es WebP (copiando): $img → $webp"
+        cp "$img" "$webp"
+      else
+        echo "➡️  Convirtiendo: $img → $webp"
+        if ! cwebp -quiet -q "$QUALITY" "$img" -o "$webp"; then
+          echo "❌ Error al convertir $img (se conserva el original)" >&2
+          continue
+        fi
+      fi
     fi
 
-    # Mueve el PNG original
     mv "$img" "$subdir/"
-  done
+  done < <(find "$img_root" -type d -name "png" -prune -o -type f \( -iname "*.png" -o -iname "*.jpg" -o -iname "*.jpeg" \) -print0)
 done
 
-POSTS_DIR="_posts"
+echo "🔍 Actualizando referencias .png/.jpg/.jpeg → .webp en colecciones..."
+for content_dir in "${CONTENT_DIRS[@]}"; do
+  if [ ! -d "$content_dir" ]; then
+    echo "⚠️  Colección no encontrada, omitiendo: $content_dir"
+    continue
+  fi
 
-echo "🔍 Convirtiendo imágenes en posts..."
+  while IFS= read -r -d '' post; do
+    while IFS= read -r ref; do
+      [ -n "$ref" ] || continue
+      webp_path="${ref%.*}.webp"
 
-find "$POSTS_DIR" -type f -name "*.md" | while read -r post; do
-  echo "Procesando $post"
-  # Regex: busca {{ base.url }}/assets/posts/... .png → .webp
-  sed -i -E 's|(\{\{ *base\.url *\}\}/assets/posts/[^)]+)\.png|\1.webp|g' "$post"
+      if [ -f "$webp_path" ]; then
+        echo "📝 Actualizando en $post: $ref → $webp_path"
+        escaped_ref=$(printf '%s\n' "$ref" | sed 's#[]\$*.^[|]#\\&#g')
+        escaped_webp=$(printf '%s\n' "$webp_path" | sed 's#[\&|]#\\&#g')
+        sed -i "s|$escaped_ref|$escaped_webp|g" "$post"
+      elif [ -f "$ref" ]; then
+        echo "⚠️  No actualizado en $post: existe $ref pero no $webp_path (¿es un GIF o falló cwebp?)"
+      else
+        echo "⚠️  No actualizado en $post: no existe $webp_path ni $ref en disco (revisar ruta o mayúsculas)"
+      fi
+    done < <(grep -oiE 'assets/(posts|news)/[^"'\'' )>]+\.(png|jpe?g)' "$post" | sort -u || true)
+  done < <(find "$content_dir" -type f \( -iname "*.md" -o -iname "*.markdown" \) -print0)
 done
 
-echo "✅ Listo!"
-
-
-echo "🚀 Iniciando Jekyll..."
-bundler exec jekyll build
+echo "✅ ¡Optimización completada!"
