@@ -93,6 +93,8 @@ Dentro de las placas baratas, ofrece un PCB por encima de "lo mínimo" para que 
 
 ## Investigación sobre nombres de los 3 zócalos PCI-E
 
+> Este procedimiento es necesario para poder saber sobre qué slot PCI Express se debe trabajar a la hora de modificar el dato correspondiente en la NVRAM. [Más abajo se enseña como vincularlo con la salida de IFR Extractor](#3-analizar-el-firmware-con-uefitool-e-ifrextractor).
+
 Tuve que ocupar los puertos PCIE3 y 5 para que el motherboard no los oculte al querer listarlos en HWInfo, y ver con claridad qué número/ID tenían esos dos zócalos PCI-E. Para esto, coloqué un NVME (adaptador mediante) en el segundo conector PCI-E x16 y una placa WiFi en el último zócalo x8. Sin modificar la NVRAM aún, HWInfo lista los puertos así:
 
 ![Baseline en HWInfo con el firmware y NVRAM sin tocar]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/hwinfo64-linea-base-pcie3-x16-pcie5-x8.webp)
