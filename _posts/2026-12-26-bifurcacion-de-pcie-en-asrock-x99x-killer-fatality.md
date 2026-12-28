@@ -1,6 +1,6 @@
 ---
 layout: post
-title:  "Guía de bifurcación de PCI-E en ASRock Fatal1ty X99X Killer Fatality"
+title:  "Guía de bifurcación de PCI-Express en ASRock Fatal1ty X99X Killer"
 description: "Tomando al X99 de ASRock, se puede aprender a bifurcar cualquier motherboard X99. Aunque es una función oculta en la UEFI, si es soportada por los procesadores Intel."
 date:   2026-12-26 23:42:00 -0300
 categories: [hardware]
@@ -80,7 +80,9 @@ En este tutorial se utiliza un adaptador pasivo cuádruple **4M2-X16 REV:1.5** (
 
 ![Adaptador bifurcador y placa x4 a nvme]({{ base.url }}/assets/posts/2026-12-26-bifurcacion-de-pcie-en-asrock-x99x-killer-fatality/placa-bifurcadora-y-placa-nvme.webp)
 
-### Considero que es interesante, dentro de las placas baratas
+### Considero que es una placa interesante
+
+Dentro de las placas baratas, ofrece un PCB por encima de "lo mínimo" para que funcione. Tiene estas dos particularidades, que aseguran un producto sin complicaciones.
 
 - **Alimentación estable:** toma energía de los rieles de **12 V** y **3,3 V** y la trata con reguladores dedicados en el PCB.
 - **Sin *clock buffer*:** al ser 100% pasiva, reparte la única señal de reloj (**REFCLK**) del slot entre los zócalos M.2. En placas X99 de gama baja, ésto puede generar inestabilidad cuándo se utiliza PCI-E Gen 3, o directamente impedir que se entrene el enlace durante el POST, evitando que inicie la placa base.
